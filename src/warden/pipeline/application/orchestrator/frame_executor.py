@@ -163,10 +163,24 @@ class FrameExecutor:
                         "progress_update",
                         {"phase": "Validating Rules", "increment": 0},
                     )
+                # Parallel rule validation — files are independent (no shared state)
+                _sem = asyncio.Semaphore(10)
+                _rule_validator = self.rule_validator  # capture to avoid None narrowing loss in closure
+
+                async def _validate_file(cf):
+                    async with _sem:
+                        return await _rule_validator.validate_file_async(cf.path)
+
+                _validation_results = await asyncio.gather(
+                    *[_validate_file(cf) for cf in filtered_files],
+                    return_exceptions=True,
+                )
                 global_violations = []
-                for code_file in filtered_files:
-                    file_violations = await self.rule_validator.validate_file_async(code_file.path)
-                    global_violations.extend(file_violations)
+                for _result in _validation_results:
+                    if isinstance(_result, BaseException):
+                        logger.warning("rule_validation_file_failed", error=str(_result))
+                        continue
+                    global_violations.extend(_result)
                     if self.progress_callback:
                         self.progress_callback("progress_update", {"increment": 1})
 
@@ -261,6 +275,9 @@ class FrameExecutor:
             async with semaphore:
                 return await self.frame_runner.execute_frame_with_rules_async(context, frame, code_files, pipeline)
 
+        # Build frame_id → frame mapping for error recovery
+        frame_map: dict[str, ValidationFrame] = {frame.frame_id: frame for frame in frames_to_execute}
+
         # Create named tasks so we can cancel remaining ones on blocker
         pending: set[asyncio.Task] = {
             asyncio.create_task(execute_with_semaphore_async(frame), name=frame.frame_id) for frame in frames_to_execute
@@ -272,11 +289,32 @@ class FrameExecutor:
             for task in done:
                 exc = task.exception()
                 if exc is not None:
+                    frame_id = task.get_name()
                     logger.warning(
                         "parallel_frame_task_error",
-                        frame_id=task.get_name(),
+                        frame_id=frame_id,
                         error=str(exc),
+                        error_type=type(exc).__name__,
                     )
+                    # Record a failed FrameResult so the aggregator accounts for it
+                    failed_frame = frame_map.get(frame_id)
+                    if failed_frame is not None:
+                        failed_result = FrameResult(
+                            frame_id=frame_id,
+                            frame_name=getattr(failed_frame, "name", frame_id),
+                            status="failed",
+                            duration=0.0,
+                            issues_found=0,
+                            is_blocker=False,
+                            findings=[],
+                            metadata={"error": str(exc), "error_type": type(exc).__name__},
+                        )
+                        context.frame_results[frame_id] = {
+                            "result": failed_result,
+                            "pre_violations": [],
+                            "post_violations": [],
+                        }
+                        pipeline.frames_failed += 1
                     continue
 
                 result: FrameResult | None = task.result()

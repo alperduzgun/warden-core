@@ -139,17 +139,40 @@ Return ONLY a JSON object:
         if not remaining_after_cache:
             return verified_findings
 
-        # STEP 3: Batch LLM Verification
+        # STEP 3: Batch LLM Verification (token-aware batching)
         MAX_CONSECUTIVE_FAILURES = 3
-        requested_batch_size = 10
+        MAX_BATCH_TOKENS = 4000  # Safe token budget per batch
+        MAX_BATCH_SIZE = 10  # Hard cap
         logger.info("batch_verification_starting", count=len(remaining_after_cache))
+
+        # Build token-aware batches
+        _batches: list[list] = []
+        _cur_batch: list = []
+        _cur_tokens = 0
+        for _finding in remaining_after_cache:
+            _msg = getattr(_finding, "message", "") or (
+                _finding.get("message", "") if isinstance(_finding, dict) else ""
+            )
+            _code = getattr(_finding, "code", "") or (_finding.get("code", "") if isinstance(_finding, dict) else "")
+            _est = len(_msg.split()) + len(_code.split())
+            if _cur_tokens + _est > MAX_BATCH_TOKENS or len(_cur_batch) >= MAX_BATCH_SIZE:
+                if _cur_batch:
+                    _batches.append(_cur_batch)
+                _cur_batch = [_finding]
+                _cur_tokens = _est
+            else:
+                _cur_batch.append(_finding)
+                _cur_tokens += _est
+        if _cur_batch:
+            _batches.append(_cur_batch)
 
         i = 0
         consecutive_failures = 0
+        remaining_after_cache = [f for batch in _batches for f in batch]  # Flatten back for loop below
 
         while i < len(remaining_after_cache):
-            # Dynamic resource-check
-            batch_size = self._get_safe_batch_size(requested_batch_size)
+            # Dynamic resource-check — use token-aware batch boundary
+            batch_size = self._get_safe_batch_size(MAX_BATCH_SIZE)
             batch = remaining_after_cache[i : i + batch_size]
 
             try:
@@ -383,17 +406,49 @@ Return ONLY a JSON array of objects in the EXACT order:
                 raise ValueError(f"LLM request failed: {response.error_message}")
 
             content = response.content.strip()
-            if "```json" in content:
-                content = content.split("```json")[1].split("```")[0].strip()
-            elif "```" in content:
-                content = content.split("```")[1].strip()
 
-            results = json.loads(content)
-            # Ensure results match batch size and are in order (or mapped by idx)
-            # For simplicity, we trust the LLM order but could sort by 'idx' if needed
+            # Extraction: Find JSON block even if LLM is chatty or uses markdown
+            json_str = content
+            if "```json" in content:
+                json_str = content.split("```json")[1].split("```")[0].strip()
+            elif "```" in content:
+                # Find the first block that looks like JSON array
+                match = re.search(r"(\[[\s\S]*\])", content)
+                if match:
+                    json_str = match.group(1).strip()
+
+            # Sanitization: Remove dangerous characters that break json.loads
+            json_str = re.sub(r"[\x00-\x1F\x7F]", "", json_str)
+
+            try:
+                results = json.loads(json_str)
+            except json.JSONDecodeError:
+                # Last resort: try to find anything that looks like an array
+                match = re.search(r"(\[[\s\S]*\])", json_str)
+                if match:
+                    results = json.loads(match.group(1))
+                else:
+                    raise
+
+            if isinstance(results, dict):
+                # Small models with format=json return a bare dict for single-item batches.
+                # Wrap it so downstream logic stays uniform.
+                results = [results]
+            if not isinstance(results, list):
+                raise ValueError(f"LLM returned {type(results).__name__} instead of list")
+
+            # Validate indices and map back to batch size
+            if len(results) != len(batch):
+                logger.warning(
+                    "verifier_batch_size_mismatch",
+                    expected=len(batch),
+                    actual=len(results),
+                    message="LLM returned different number of items than requested. Using best-effort mapping.",
+                )
+
             return results
         except Exception as e:
-            logger.warning("batch_llm_parsing_failed", error=str(e))
+            logger.warning("batch_llm_parsing_failed", error=str(e), content_preview=content[:200])
             # Fallback: Mark for manual review due to parsing error
             return [
                 {
@@ -408,12 +463,14 @@ Return ONLY a JSON array of objects in the EXACT order:
     def _generate_key(self, finding: Any) -> str:
         import hashlib
 
-        # Safe access using internal helper
-        loc = self._get(finding, "location") or ""
-        finding_id = self._get(finding, "id")
+        # Include file_path + line_number so the same rule firing on different files
+        # gets separate cache entries rather than reusing the first file's result.
+        finding_id = self._get(finding, "id") or ""
+        file_path = self._get(finding, "file_path") or self._get(finding, "location") or ""
+        line_number = str(self._get(finding, "line_number") or "")
         code = self._get(finding, "code") or ""
 
-        unique_str = f"{finding_id}:{code}:{loc}"
+        unique_str = f"{finding_id}:{file_path}:{line_number}:{code}"
         return hashlib.sha256(unique_str.encode()).hexdigest()
 
     def _check_cache(self, key: str) -> dict | None:

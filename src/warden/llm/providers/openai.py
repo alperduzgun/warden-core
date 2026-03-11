@@ -6,6 +6,7 @@ Based on C# OpenAIClient.cs
 
 from __future__ import annotations
 
+import asyncio
 import json
 import time
 from typing import Any
@@ -89,7 +90,17 @@ class OpenAIClient(ILlmClient):
 
             limiter = await GlobalRateLimiter.get_instance()
             provider_name = "azure" if self._provider == LlmProvider.AZURE_OPENAI else "openai"
-            await limiter.acquire(provider_name, tokens=request.max_tokens)
+            try:
+                await limiter.acquire(provider_name, tokens=request.max_tokens + request.estimated_prompt_tokens)
+            except asyncio.TimeoutError:
+                # Rate-limit queue timeout — skip this call, do not trip circuit breaker (#311)
+                return LlmResponse(
+                    content="",
+                    success=False,
+                    error_message=f"{provider_name} rate-limit queue timeout — provider skipped",
+                    provider=self.provider,
+                    duration_ms=0,
+                )
 
             headers = {"Content-Type": "application/json"}
 
@@ -201,7 +212,7 @@ class OpenAIClient(ILlmClient):
 
             limiter = await GlobalRateLimiter.get_instance()
             provider_name = "azure" if self._provider == LlmProvider.AZURE_OPENAI else "openai"
-            await limiter.acquire(provider_name, tokens=request.max_tokens)
+            await limiter.acquire(provider_name, tokens=request.max_tokens + request.estimated_prompt_tokens)
 
             headers = {"Content-Type": "application/json"}
 
@@ -303,7 +314,12 @@ class OpenAIClient(ILlmClient):
             return False
 
     async def complete_async(
-        self, prompt: str, system_prompt: str = "You are a helpful coding assistant.", model: str | None = None
+        self,
+        prompt: str,
+        system_prompt: str = "You are a helpful coding assistant.",
+        model: str | None = None,
+        use_fast_tier: bool = False,
+        max_tokens: int = 2000,
     ) -> LlmResponse:
         """
         Simple completion method for non-streaming requests.
@@ -312,6 +328,8 @@ class OpenAIClient(ILlmClient):
             prompt: User prompt
             system_prompt: System prompt (optional)
             model: Model name override (optional)
+            use_fast_tier: Ignored for OpenAI (always smart tier)
+            max_tokens: Maximum tokens to generate
 
         Returns:
             LlmResponse object with content and token usage
@@ -324,7 +342,7 @@ class OpenAIClient(ILlmClient):
             system_prompt=system_prompt,
             model=model or self._default_model,
             temperature=0.0,  # Idempotency
-            max_tokens=2000,
+            max_tokens=max_tokens,
             timeout_seconds=30.0,
         )
 

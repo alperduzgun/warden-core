@@ -251,6 +251,8 @@ For EACH file, output a JSON object. Return a JSON array where each element corr
         if ProviderSpeedBenchmarkService._is_local_provider(self.llm_service):
             _svc = get_benchmark_service()
             _safe = await _svc.get_safe_max_tokens(self.llm_service, phase_timeout_s=120.0, default_max_tokens=800)
+            if hasattr(self.llm_service, "set_safe_num_predict"):
+                self.llm_service.set_safe_num_predict(_safe)
             if _safe < _PROPERTY_MIN_VIABLE_TOKENS:
                 logger.warning(
                     "llm_skipped_budget_below_viable",
@@ -275,11 +277,14 @@ For EACH file, output a JSON object. Return a JSON array where each element corr
 
             combined = "\n".join(parts)
 
+            # Use the safe token budget computed above for local providers; cloud gets 800.
+            _output_max = _safe if ProviderSpeedBenchmarkService._is_local_provider(self.llm_service) else 800
             request = LlmRequest(
                 system_prompt=self.BATCH_SYSTEM_PROMPT,
                 user_message=f"Analyze these {len(code_files)} files:\n\n{combined}",
                 temperature=0.1,
                 use_fast_tier=True,
+                max_tokens=_output_max,
             )
 
             response = await self.llm_service.send_with_tools_async(request)
@@ -381,14 +386,23 @@ For EACH file, output a JSON object. Return a JSON array where each element corr
         return None
 
     async def _serial_llm_fallback(self, code_files: list[CodeFile]) -> dict[str, list[Finding]]:
-        """Fallback: run LLM analysis file-by-file."""
+        """Fallback: run LLM analysis on all files concurrently (bounded to 3 parallel)."""
+        import asyncio as _asyncio
+
         findings_map: dict[str, list[Finding]] = {f.path: [] for f in code_files}
-        for code_file in code_files:
-            try:
-                llm_findings = await self._analyze_with_llm(code_file)
-                findings_map[code_file.path] = llm_findings
-            except Exception as e:
-                logger.warning("property_serial_fallback_failed", file=code_file.path, error=str(e))
+        sem = _asyncio.Semaphore(3)
+
+        async def _analyze_one(code_file: CodeFile) -> tuple[str, list[Finding]]:
+            async with sem:
+                try:
+                    return code_file.path, await self._analyze_with_llm(code_file)
+                except Exception as e:
+                    logger.warning("property_serial_fallback_failed", file=code_file.path, error=str(e))
+                    return code_file.path, []
+
+        results = await _asyncio.gather(*[_analyze_one(cf) for cf in code_files])
+        for path, finds in results:
+            findings_map[path] = finds
         return findings_map
 
     async def execute_async(self, code_file: CodeFile, context: PipelineContext | None = None) -> FrameResult:
@@ -550,16 +564,26 @@ For EACH file, output a JSON object. Return a JSON array where each element corr
 
             client = self.llm_service
 
+            from warden.llm.provider_speed_benchmark import ProviderSpeedBenchmarkService, get_benchmark_service
             from warden.shared.utils.llm_context import BUDGET_PROPERTY, prepare_code_for_llm, resolve_token_budget
 
             budget = resolve_token_budget(BUDGET_PROPERTY, is_fast_tier=True)
             truncated = prepare_code_for_llm(code_file.content, token_budget=budget)
+
+            if ProviderSpeedBenchmarkService._is_local_provider(client):
+                _svc = get_benchmark_service()
+                _output_max = await _svc.get_safe_max_tokens(client, phase_timeout_s=45.0, default_max_tokens=400)
+                if hasattr(client, "set_safe_num_predict"):
+                    client.set_safe_num_predict(_output_max)
+            else:
+                _output_max = 800
 
             request = LlmRequest(
                 system_prompt=self.SYSTEM_PROMPT,
                 user_message=f"Analyze this {code_file.language} code:\n\n{truncated}",
                 temperature=0.1,
                 use_fast_tier=True,
+                max_tokens=_output_max,
             )
 
             response = await client.send_with_tools_async(request)

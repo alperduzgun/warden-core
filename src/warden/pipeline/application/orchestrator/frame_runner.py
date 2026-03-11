@@ -39,7 +39,7 @@ from .suppression_filter import SuppressionFilter
 # Per-file timeout constants (proportional to file size, Bearer-inspired).
 # See: Bearer pkg/commands/process/filelist/timeout/timeout.go
 _FILE_TIMEOUT_MIN_S: float = 5.0  # floor: minimum timeout for any file
-_FILE_TIMEOUT_LOCAL_S: float = 120.0  # floor for local/slow providers (Ollama, Claude Code, Codex)
+_FILE_TIMEOUT_LOCAL_S: float = 45.0  # floor for local providers (Ollama, Claude Code, Codex)
 _FILE_TIMEOUT_MAX_S: float = 300.0  # ceiling: must be >= _FILE_TIMEOUT_LOCAL_S (120s)
 _FILE_BYTES_PER_SECOND: int = 10_000  # conservative parse + LLM throughput rate
 _LOCAL_PROVIDERS: frozenset[str] = frozenset({"ollama", "claude_code", "codex"})
@@ -95,8 +95,8 @@ def calculate_per_file_timeout(
     return max(min_timeout, min(proportional, max_timeout))
 
 
-_BATCH_TIMEOUT_MIN_S: float = 300.0  # floor: 5 files × 60s minimum
-_BATCH_TIMEOUT_MAX_S: float = 1800.0  # ceiling: 5 files × 300s maximum
+_BATCH_TIMEOUT_MIN_S: float = 300.0  # floor: 5 files x 60s minimum
+_BATCH_TIMEOUT_MAX_S: float = 1800.0  # ceiling: 5 files x 300s maximum
 
 
 def calculate_batch_timeout(
@@ -409,7 +409,7 @@ class FrameRunner:
 
         # Inject taint paths into TaintAware frames
         if isinstance(frame, TaintAware):
-            if hasattr(context, "taint_paths") and context.taint_paths:
+            if hasattr(context, "taint_paths") and context.taint_paths is not None:
                 try:
                     frame.set_taint_paths(context.taint_paths)
                     logger.debug(
@@ -610,6 +610,14 @@ class FrameRunner:
                         or os.environ.get("WARDEN_LLM_PROVIDER", "")
                     ).lower()
                     per_file_timeout = calculate_per_file_timeout(file_size, provider=_provider)
+
+                    # ChunkingAware frames make N sequential LLM calls per file;
+                    # extend the envelope so all chunks can complete in time.
+                    from warden.validation.domain.mixins import ChunkingAware
+
+                    if isinstance(frame, ChunkingAware):
+                        n = getattr(getattr(frame, "chunking_config", None), "max_chunks_per_file", 1)
+                        per_file_timeout = min(_FILE_TIMEOUT_MAX_S, per_file_timeout * max(1, n))
 
                     try:
                         coro = (

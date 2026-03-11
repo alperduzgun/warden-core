@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from warden.shared.infrastructure.logging import get_logger
 
@@ -7,6 +8,9 @@ from ..types import LlmProvider, LlmRequest, LlmResponse
 from .base import ILlmClient
 
 logger = get_logger(__name__)
+
+# CI detection for aggressive fail-fast
+_IS_CI = os.environ.get("CI", "").lower() == "true" or os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
 
 
 class OrchestratedLlmClient(ILlmClient):
@@ -55,7 +59,15 @@ class OrchestratedLlmClient(ILlmClient):
         self.fast_model = fast_model
 
         # Provider-level circuit breaker (issue #127)
-        self.circuit_breaker = circuit_breaker or ProviderCircuitBreaker()
+        # Local providers (Ollama) recover quickly — use 30s window instead of 5min.
+        if circuit_breaker is not None:
+            self.circuit_breaker = circuit_breaker
+        else:
+            from datetime import timedelta
+
+            _local = {LlmProvider.OLLAMA}
+            _recovery = timedelta(seconds=30) if smart_client.provider in _local else timedelta(minutes=5)
+            self.circuit_breaker = ProviderCircuitBreaker(open_duration=_recovery)
 
         # Initialize metrics collector
         if metrics_collector is None:
@@ -63,6 +75,7 @@ class OrchestratedLlmClient(ILlmClient):
 
             metrics_collector = LLMMetricsCollector()
         self.metrics = metrics_collector
+        self._avail_cache: dict[str, tuple[bool, float]] = {}
 
         if not self.fast_clients:
             # CLI-tool providers (Codex, Claude Code) are intentionally single-tier:
@@ -88,7 +101,7 @@ class OrchestratedLlmClient(ILlmClient):
                 smart_tier=smart_client.provider.value,
                 fast_tier_chain=" -> ".join(fast_providers),
                 fast_providers=fast_providers,
-                concurrency=self.metrics.max_concurrency if hasattr(self.metrics, "max_concurrency") else "default",
+                concurrency=getattr(self.metrics, "max_concurrency", "default"),
             )
 
     @property
@@ -170,6 +183,8 @@ class OrchestratedLlmClient(ILlmClient):
                     message="Skipped providers with open circuits",
                 )
 
+            done: set = set()
+            pending: set = set()
             if eligible_clients:
                 # PARALLEL Fast Tier Execution (Global Optimization)
                 # All eligible fast providers race - fastest successful response wins
@@ -221,7 +236,9 @@ class OrchestratedLlmClient(ILlmClient):
                 # Max concurrency limit prevents resource exhaustion
                 # Timeout derived from request budget: 1/3 gives fast tier priority
                 # without starving it — 3b Ollama on CI needs ~15-20s for warm inference.
-                fast_timeout = min(request.timeout_seconds / 3, 30.0)
+                # In CI, we use a tighter timeout to fail fast.
+                fast_timeout_limit = 20.0 if _IS_CI else 30.0
+                fast_timeout = min(request.timeout_seconds / 3, fast_timeout_limit)
 
                 # Create tasks for eligible providers only (circuit-open ones already filtered)
                 tasks = [asyncio.create_task(try_fast_provider(client)) for client in eligible_clients]
@@ -355,52 +372,67 @@ class OrchestratedLlmClient(ILlmClient):
                     error=response.error_message,
                     fast_clients_available=len(self.fast_clients),
                 )
-                for fast_client in self.fast_clients:
-                    # Skip providers with open circuits in fallback path too
-                    if cb.is_open(fast_client.provider):
-                        logger.debug(
-                            "smart_fallback_circuit_open_skip",
-                            provider=fast_client.provider.value,
-                        )
-                        continue
-                    try:
-                        if not await fast_client.is_available_async():
-                            continue
-                        fallback_request = LlmRequest(
+                # Filter circuit-open providers (circuit breaker replaces per-client is_available_async check)
+                eligible_fallback = [fc for fc in self.fast_clients if not cb.is_open(fc.provider)]
+
+                if eligible_fallback:
+                    # Race eligible fallback clients in parallel with a shared deadline
+                    # Avoids sequential 10s+ is_available_async + full-timeout cascade
+                    fallback_timeout = min(request.timeout_seconds * 0.5, 60.0)
+
+                    async def _try_fallback(fast_client: ILlmClient) -> tuple[ILlmClient, LlmResponse]:
+                        fb_request = LlmRequest(
                             system_prompt=request.system_prompt,
                             user_message=request.user_message,
                             model=self.fast_model,
                             max_tokens=request.max_tokens,
                             temperature=request.temperature,
-                            timeout_seconds=request.timeout_seconds,
+                            timeout_seconds=fallback_timeout,
                             use_fast_tier=True,
                         )
-                        # Bound fallback — @resilient retry (2×120s) would block 4min otherwise.
-                        fallback_response = await asyncio.wait_for(
-                            fast_client.send_async(fallback_request),
-                            timeout=request.timeout_seconds,
+                        fb_response = await asyncio.wait_for(
+                            fast_client.send_async(fb_request),
+                            timeout=fallback_timeout,
                         )
-                        if fallback_response.success and fallback_response.content:
-                            cb.record_success(fast_client.provider)
-                            logger.info(
-                                "smart_tier_fallback_succeeded",
-                                provider=fast_client.provider.value,
-                            )
-                            return self._ensure_attribution(
-                                fallback_response,
-                                fallback_provider=fast_client.provider,
-                                fallback_model=self.fast_model,
-                            )
-                        else:
-                            cb.record_failure(fast_client.provider)
-                    except Exception as fallback_err:
-                        cb.record_failure(fast_client.provider)
-                        logger.debug(
-                            "smart_tier_fallback_failed",
-                            provider=fast_client.provider.value,
-                            error=str(fallback_err),
+                        return fast_client, fb_response
+
+                    fb_task_to_client: dict = {asyncio.create_task(_try_fallback(fc)): fc for fc in eligible_fallback}
+                    fb_tasks = list(fb_task_to_client.keys())
+                    fb_done: set = set()
+                    fb_pending: set = set(fb_tasks)
+                    try:
+                        fb_done, fb_pending = await asyncio.wait(
+                            fb_tasks, timeout=fallback_timeout, return_when=asyncio.FIRST_COMPLETED
                         )
-                        continue
+                    except Exception:
+                        fb_done, fb_pending = set(), set(fb_tasks)
+
+                    # Record failures for timed-out tasks before cancelling (#309)
+                    for fb_task in fb_pending:
+                        pending_client = fb_task_to_client.get(fb_task)
+                        if pending_client is not None:
+                            cb.record_failure(pending_client.provider)
+                        fb_task.cancel()
+
+                    for fb_task in fb_done:
+                        try:
+                            fc, fb_response = fb_task.result()
+                            if fb_response.success and fb_response.content:
+                                cb.record_success(fc.provider)
+                                logger.info("smart_tier_fallback_succeeded", provider=fc.provider.value)
+                                return self._ensure_attribution(
+                                    fb_response,
+                                    fallback_provider=fc.provider,
+                                    fallback_model=self.fast_model,
+                                )
+                            else:
+                                cb.record_failure(fc.provider)
+                        except Exception as fallback_err:
+                            # Task raised (timeout or exception) — record failure for circuit breaker (#309)
+                            fc = fb_task_to_client.get(fb_task)
+                            if fc is not None:
+                                cb.record_failure(fc.provider)
+                            logger.debug("smart_tier_fallback_failed", error=str(fallback_err))
 
             raise ExternalServiceError(f"Smart tier failed: {response.error_message}")
 
@@ -410,16 +442,34 @@ class OrchestratedLlmClient(ILlmClient):
             fallback_model=target_model,
         )
 
+    # TTL cache for availability checks — avoids re-probing on every request.
+    _AVAIL_TTL_S: float = 30.0
+
     async def is_available_async(self) -> bool:
         """
         Available if smart client OR any fast client is available.
+        Checks all clients in parallel and caches results for 30 s.
         """
-        if await self.smart_client.is_available_async():
-            return True
-        for client in self.fast_clients:
+        import time as _time
+
+        now = _time.monotonic()
+        cache_key = id(self)
+        cached = self._avail_cache.get(str(cache_key))
+        if cached is not None:
+            result, ts = cached
+            if now - ts < self._AVAIL_TTL_S:
+                return result
+
+        all_clients = [self.smart_client, *self.fast_clients]
+
+        async def _probe(client: ILlmClient) -> bool:
             try:
-                if await client.is_available_async():
-                    return True
-            except Exception:
-                continue
-        return False
+                return await client.is_available_async()
+            except BaseException:
+                return False
+
+        results = await asyncio.gather(*[_probe(c) for c in all_clients], return_exceptions=True)
+        results = [r if isinstance(r, bool) else False for r in results]
+        available = any(results)
+        self._avail_cache[str(cache_key)] = (available, now)
+        return available

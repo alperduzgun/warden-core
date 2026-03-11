@@ -173,13 +173,15 @@ jobs:
           restore-keys: |
             warden-storage-chromadb1-${{ runner.os }}-
 
+      # NOTE: No restore-keys here — stale triage/findings data from a different
+      # commit causes warden to skip files it has "already seen", producing the
+      # "no files to scan" outcome.  We only restore on an exact SHA match (i.e.
+      # re-running the same job), and always start fresh for new commits.
       - name: Cache Warden Triage & Findings
         uses: actions/cache@v5
         with:
           path: .warden/cache/
           key: warden-cache-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            warden-cache-${{ runner.os }}-
 
       - name: Cache Ollama binary
         id: ollama-binary-cache
@@ -192,8 +194,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.ollama
-          key: ollama-models-${{ runner.os }}-qwen2.5-coder-3b
+          key: ollama-models-${{ runner.os }}-qwen2.5-coder-two-tier-v1
           restore-keys: |
+            ollama-models-${{ runner.os }}-qwen2.5-coder-two-tier-
             ollama-models-${{ runner.os }}-
 
       - name: Set up Node.js
@@ -206,10 +209,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .warden/baseline.sarif
-          key: warden-baseline-${{ github.ref_name }}-${{ hashFiles('pyproject.toml') }}
+          key: warden-baseline-${{ contains(github.ref, 'refs/tags/') && 'main' || github.ref_name }}-${{ hashFiles('pyproject.toml') }}
           restore-keys: |
-            warden-baseline-${{ github.ref_name }}-
             warden-baseline-main-
+            warden-baseline-dev-
 
       # Verify Code Intelligence disabled in CI: warden refresh --force runs
       # tree-sitter AST analysis on all 557 files before Ollama is ready,
@@ -230,7 +233,7 @@ jobs:
         env:
           # Server-side vars must be in the *serve* process environment,
           # not the scan step — Ollama reads these from its own process via os.Getenv().
-          OLLAMA_MAX_LOADED_MODELS: "1"
+          OLLAMA_MAX_LOADED_MODELS: "2"
           OLLAMA_FLASH_ATTENTION: "1"
           OLLAMA_CONTEXT_LENGTH: "4096"   # prompt ~2K + output 800 → 4K safe; default 32K wastes 8× RAM
         run: |
@@ -242,22 +245,31 @@ jobs:
             echo "::error::Ollama failed to start after 30s"
             exit 1
           fi
+          # Two-tier model setup (OASIS approach):
+          #   fast tier → qwen2.5-coder:0.5b (~30 tok/s CPU, benchmark safe)
+          #   smart tier → qwen2.5-coder:3b  (~5 tok/s CPU, deep analysis only)
+          if ollama list | grep -q "qwen2.5-coder:0.5b"; then
+            echo "Fast model (0.5b) already cached."
+          else
+            ollama pull qwen2.5-coder:0.5b
+          fi
           if ollama list | grep -q "qwen2.5-coder:3b"; then
-            echo "Model already cached."
+            echo "Smart model (3b) already cached."
           else
             ollama pull qwen2.5-coder:3b
           fi
-          # Warm up inference pipeline, not just model weights.
-          # Empty prompt loads weights into RAM but does NOT initialize LLAMA.CPP
-          # thread pools, KV cache, or computation graphs. The first real inference
-          # call (benchmark probe) would then bear the cold-start cost and exceed
-          # the benchmark timeout → benchmark_failed → tiny fallback budget.
-          # Generating 1 token here fully initialises the execution engine so the
-          # benchmark probe runs warm. keep_alive=-1 keeps the model resident.
+          # Warm up both models so they stay resident (OLLAMA_MAX_LOADED_MODELS=2).
+          # The benchmark probes the fast model first — it must be fully initialised
+          # (LLAMA.CPP thread pools, KV cache) or the benchmark times out → fallback
+          # budget=60 → min_viable=80 → all LLM calls skipped.
+          # keep_alive=-1 keeps both models in memory for the entire scan.
+          curl -s http://localhost:11434/api/generate \
+            -d '{"model":"qwen2.5-coder:0.5b","prompt":"hi","options":{"num_predict":1},"keep_alive":-1}' \
+            -o /dev/null
           curl -s http://localhost:11434/api/generate \
             -d '{"model":"qwen2.5-coder:3b","prompt":"hi","options":{"num_predict":1},"keep_alive":-1}' \
             -o /dev/null
-          echo "Ollama ready."
+          echo "Ollama ready (fast: 0.5b, smart: 3b)."
 
       - name: Run Warden Scan
         env:
@@ -265,6 +277,12 @@ jobs:
           WARDEN_LLM_PROVIDER: "ollama"
           WARDEN_BLOCKED_PROVIDERS: "claude_code,codex"
           OLLAMA_HOST: http://localhost:11434
+          # Limit Ollama concurrency to 1: CPU-only Ollama serialises requests
+          # internally; extra connections hold semaphore slots for no benefit. (#319)
+          WARDEN_OLLAMA_CONCURRENCY: "1"
+          # Limit file-level concurrency to 1: prevents asyncio.wait_for timeouts
+          # from firing while a file's request is still queued in the Ollama semaphore. (#320)
+          WARDEN_FILE_CONCURRENCY: "1"
         run: |
           # =============================================================
           # SCAN STRATEGY (both paths use Ollama)
@@ -276,7 +294,7 @@ jobs:
             # --- FULL SCAN (manual trigger) ---
             echo "Manual dispatch — running full LLM scan on src/warden/ ..."
             set +e
-            warden scan src/warden --level standard --ci --format sarif --output warden.sarif
+            warden scan src/warden --level standard --ci --force --format sarif --output warden.sarif
             EXIT_CODE=$?
             set -e
             if [ $EXIT_CODE -eq 2 ]; then
@@ -328,7 +346,7 @@ jobs:
 
             set +e
             FILES=$(echo "$CHANGED_FILES" | tr '\n' ' ')
-            warden scan $FILES --level standard --ci --format sarif --output warden.sarif
+            warden scan $FILES --level standard --ci --force --format sarif --output warden.sarif
             EXIT_CODE=$?
             set -e
 

@@ -1225,16 +1225,11 @@ class PreAnalysisPhase:
                 except (ValueError, TypeError, AttributeError):  # Non-critical metrics
                     pass
 
-        # Add internal config dict hash (if passed via CLI args etc)
-        if self.config:
-            import json
-
-            try:
-                # Deterministic JSON representation
-                components.append(json.dumps(self.config, sort_keys=True, default=str))
-            except Exception:
-                # Fallback to str if not json serializable
-                components.append(str(self.config))
+        # Runtime config (phase_config dict) is intentionally excluded from the environment hash.
+        # The YAML config files above already cover all stable configuration.
+        # Runtime objects (LlmConfiguration, enums, analysis_level) may serialize
+        # non-deterministically across runs (memory addresses, enum reprs) and would
+        # cause spurious cache invalidation on every scan.
 
         return hashlib.sha256("-".join(components).encode()).hexdigest()
 

@@ -11,6 +11,7 @@ Singleton pattern mirrors GlobalRateLimiter (global_rate_limiter.py).
 """
 
 import asyncio
+import os
 import threading
 import time
 from dataclasses import dataclass
@@ -54,11 +55,28 @@ class ProviderSpeedBenchmarkService:
 
     # Tuning constants
     SAFETY_MARGIN: float = 0.75
-    BENCHMARK_TIMEOUT_S: float = 90.0  # 3b model on CPU needs ~60s prefill; 30s too tight
+    # Benchmark timeout: override via WARDEN_BENCHMARK_TIMEOUT env var.
+    # Default: 30s in CI (model is pre-warmed by ci.yml warmup step),
+    # 90s elsewhere (cold model on slow CPU may need ~60s for prefill).
+    _IS_CI: bool = os.environ.get("CI", "").lower() == "true" or os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+    BENCHMARK_TIMEOUT_S: float = float(
+        os.environ.get(
+            "WARDEN_BENCHMARK_TIMEOUT",
+            "30"
+            if (os.environ.get("CI", "").lower() == "true" or os.environ.get("GITHUB_ACTIONS", "").lower() == "true")
+            else "90",
+        )
+    )
     BENCHMARK_TOKEN_COUNT: int = 20
     CACHE_TTL_S: float = 300.0  # 5 minutes
     MAX_TOKENS_CEILING: int = 4000
     MAX_TOKENS_FLOOR: int = 150  # 3b @ ~3 tok/s = ~50s; fits within 120s read_timeout
+
+    # Read timeout constants (derived from BENCHMARK_TIMEOUT_S)
+    READ_TIMEOUT_FLOOR_S: float = 30.0  # BENCHMARK_TIMEOUT_S / 3
+    READ_TIMEOUT_DEFAULT_S: float = 120.0  # BENCHMARK_TIMEOUT_S + FLOOR
+    READ_TIMEOUT_CEILING_S: float = 300.0  # 3 * BENCHMARK_TIMEOUT_S + FLOOR
+    READ_TIMEOUT_SAFETY_MARGIN: float = 1.5
 
     # Providers where throughput measurement makes sense
     _LOCAL_PROVIDER_VALUES: frozenset[str] = frozenset({"ollama", "claude_code", "codex"})
@@ -111,20 +129,39 @@ class ProviderSpeedBenchmarkService:
         """
         Return True for Ollama, Claude Code, Codex, or localhost endpoints.
 
-        Checks the provider enum/string value first, then falls back to
-        inspecting the endpoint URL for loopback addresses.
+        Checks the original client first (handles direct OllamaClient), then
+        falls back to unwrapping OrchestratedLlmClient to catch smart=Cloud +
+        fast=[Ollama] setups where .provider returns the Cloud provider.
         """
+        # Check original client directly first (handles OllamaClient, MagicMock in tests)
         provider_raw: Any = getattr(client, "provider", "")
-        # getattr handles both enum (.value) and plain string providers
         provider_str = str(getattr(provider_raw, "value", provider_raw)).lower()
 
         if provider_str in ProviderSpeedBenchmarkService._LOCAL_PROVIDER_VALUES:
             return True
 
-        # Detect generic local HTTP endpoint (LMStudio, LocalAI, etc.)
+        # Detect generic local HTTP endpoint on original client
         endpoint = getattr(client, "endpoint", getattr(client, "_endpoint", ""))
         str_endpoint = str(endpoint).lower()
-        return any(loopback in str_endpoint for loopback in ("localhost", "127.0.0.1", "::1", "0:0:0:0:0:0:0:1"))
+        if any(loopback in str_endpoint for loopback in ("localhost", "127.0.0.1", "::1", "0:0:0:0:0:0:0:1")):
+            return True
+
+        # Fallback: unwrap OrchestratedLlmClient and re-check the smart client.
+        # Only proceeds when the original client didn't match — avoids double-
+        # checking plain providers and keeps mock compatibility (direct mocks
+        # already matched via provider above).
+        actual = getattr(client, "smart_client", None)
+        if actual is not None and actual is not client:
+            provider_raw = getattr(actual, "provider", "")
+            provider_str = str(getattr(provider_raw, "value", provider_raw)).lower()
+            if provider_str in ProviderSpeedBenchmarkService._LOCAL_PROVIDER_VALUES:
+                return True
+            endpoint = getattr(actual, "endpoint", getattr(actual, "_endpoint", ""))
+            str_endpoint = str(endpoint).lower()
+            if any(loopback in str_endpoint for loopback in ("localhost", "127.0.0.1", "::1", "0:0:0:0:0:0:0:1")):
+                return True
+
+        return False
 
     @staticmethod
     def _get_cache_key(client: Any) -> str:
@@ -240,23 +277,16 @@ class ProviderSpeedBenchmarkService:
         self,
         cache_key: str,
         estimated_prompt_tokens: int,
-        safety_margin: float = 1.5,
+        safety_margin: float | None = None,
     ) -> float:
         """Compute a read timeout that covers prefill for *estimated_prompt_tokens*.
 
-        All thresholds are derived from BENCHMARK_TIMEOUT_S so they scale
-        automatically if the benchmark window changes:
-          generation_buffer = BENCHMARK_TIMEOUT_S / 3
-          default           = BENCHMARK_TIMEOUT_S + generation_buffer
-          floor             = generation_buffer
-          ceiling           = 3 × BENCHMARK_TIMEOUT_S + generation_buffer
-
-        Formula: prefill_s × safety_margin + generation_buffer
+        Formula: prefill_s × safety_margin + floor
         """
-        gen_buf = self.BENCHMARK_TIMEOUT_S / 3
-        default = self.BENCHMARK_TIMEOUT_S + gen_buf
-        floor = gen_buf
-        ceiling = 3 * self.BENCHMARK_TIMEOUT_S + gen_buf
+        margin = safety_margin if safety_margin is not None else self.READ_TIMEOUT_SAFETY_MARGIN
+        floor = self.READ_TIMEOUT_FLOOR_S
+        default = self.READ_TIMEOUT_DEFAULT_S
+        ceiling = self.READ_TIMEOUT_CEILING_S
 
         if cache_key not in self._cache:
             return default
@@ -264,7 +294,7 @@ class ProviderSpeedBenchmarkService:
         if result.prefill_ms_per_token <= 0:
             return default
         prefill_s = result.prefill_ms_per_token * estimated_prompt_tokens / 1000
-        total = prefill_s * safety_margin + floor
+        total = prefill_s * margin + floor
         return min(ceiling, max(floor, total))
 
     async def get_safe_max_tokens(
@@ -300,6 +330,8 @@ class ProviderSpeedBenchmarkService:
                     age_s=round(age, 1),
                     cached_max_tokens=safe,
                 )
+                if hasattr(client, "set_safe_num_predict"):
+                    client.set_safe_num_predict(safe)
                 return safe
 
         # Slow path: run benchmark (serialised per service instance)
@@ -309,7 +341,10 @@ class ProviderSpeedBenchmarkService:
             if cache_key in self._cache:
                 result, cached_at = self._cache[cache_key]
                 if time.monotonic() - cached_at < self.CACHE_TTL_S:
-                    return self._calculate(result.tok_per_sec, phase_timeout_s, apply_floor=not result.timed_out)
+                    safe = self._calculate(result.tok_per_sec, phase_timeout_s, apply_floor=not result.timed_out)
+                    if hasattr(client, "set_safe_num_predict"):
+                        client.set_safe_num_predict(safe)
+                    return safe
 
             try:
                 result = await asyncio.wait_for(
@@ -317,7 +352,12 @@ class ProviderSpeedBenchmarkService:
                     timeout=self.BENCHMARK_TIMEOUT_S,
                 )
                 self._cache[cache_key] = (result, time.monotonic())
-                return self._calculate(result.tok_per_sec, phase_timeout_s)
+                safe = self._calculate(result.tok_per_sec, phase_timeout_s)
+                # Propagate the phase-specific cap to the client so send_async()
+                # enforces it even when callers omit max_tokens in LlmRequest.
+                if hasattr(client, "set_safe_num_predict"):
+                    client.set_safe_num_predict(safe)
+                return safe
 
             except Exception as exc:
                 # asyncio.TimeoutError.__str__() returns '' — show type name instead.
@@ -359,14 +399,31 @@ class ProviderSpeedBenchmarkService:
                         fallback=conservative,
                         note="timeout→conservative_budget",
                     )
+                    if hasattr(client, "set_safe_num_predict"):
+                        client.set_safe_num_predict(conservative)
                     return conservative
 
+                # Non-timeout error: cache a synthetic result so subsequent phases
+                # use the config default directly instead of re-running the failing benchmark.
+                self._cache[cache_key] = (
+                    ProviderSpeedResult(
+                        cache_key=cache_key,
+                        tok_per_sec=0.0,
+                        safe_max_tokens=default_max_tokens,
+                        measured_at=time.monotonic(),
+                        timed_out=True,  # Treat as timed-out so apply_floor=False on cache hits
+                    ),
+                    time.monotonic(),
+                )
                 logger.warning(
                     "benchmark_failed",
                     provider=cache_key,
                     reason=reason,
                     fallback=default_max_tokens,
+                    note="error→config_fallback",
                 )
+                if hasattr(client, "set_safe_num_predict"):
+                    client.set_safe_num_predict(default_max_tokens)
                 return default_max_tokens
 
 
