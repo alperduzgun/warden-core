@@ -1,14 +1,52 @@
 # Warden Technical Debt
 
-Last updated: 2026-02-27 by warden scan
+Last updated: 2026-03-15 by warden scan
 
 ## God Classes (500+ lines)
 
-No god classes detected.
+| Class | File | Lines | Status |
+|-------|------|-------|--------|
+| anonymous | frame_runner.py | 1186 | Open |
+| PreAnalysisPhase | pre_analysis_phase.py | 1070 | Open |
+| FrameRunner | frame_runner.py | 1055 | Open |
+| SecurityFrame | frame.py | 1021 | Open |
+| anonymous | pipeline_phase_runner.py | 997 | Open |
+| LLMOrphanFilter | llm_orphan_filter.py | 994 | Open |
+| CustomRuleValidator | rule_validator.py | 971 | Open |
+| PipelinePhaseRunner | pipeline_phase_runner.py | 922 | Open |
+| ResilienceFrame | resilience_frame.py | 890 | Open |
+| ReportGenerator | generator.py | 791 | Open |
+| ProjectStructureAnalyzer | project_structure_analyzer.py | 777 | Open |
+| anonymous | config.py | 731 | Open |
+| OrphanFrame | orphan_frame.py | 716 | Open |
+| anonymous | pipeline_context.py | 662 | Open |
+| LlmContextAnalyzer | llm_context_analyzer.py | 640 | Open |
+| LLMPhaseBase | llm_phase_base.py | 606 | Open |
+| PropertyFrame | property_frame.py | 586 | Open |
+| anonymous | llm_classification_phase.py | 580 | Open |
+| PipelineContext | pipeline_context.py | 555 | Open |
+| anonymous | models.py | 554 | Open |
+| FortificationPhase | fortification_phase.py | 548 | Open |
+| BaselineManager | baseline_manager.py | 546 | Open |
+| LLMClassificationPhase | llm_classification_phase.py | 542 | Open |
+| anonymous | orchestrator.py | 535 | Open |
+| PythonTaintStrategy | taint_python.py | 529 | Open |
+| LanguageServerClient | client.py | 528 | Open |
+| LLMFortificationGenerator | llm_fortification_generator.py | 501 | Open |
 
 ## Large Files (1000+ lines)
 
-No large files detected.
+| File | Lines | Notes |
+|------|-------|-------|
+| init_steps.py | 1399 |  |
+| pre_analysis_phase.py | 1240 |  |
+| frame_runner.py | 1186 |  |
+| init_helpers.py | 1147 |  |
+| scan.py | 1143 |  |
+| resilience_frame.py | 1136 |  |
+| frame.py | 1064 |  |
+| llm_orphan_filter.py | 1051 |  |
+| rule_validator.py | 1002 |  |
 
 ## Recently Resolved
 

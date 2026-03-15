@@ -1,9 +1,9 @@
 # Warden Security Status
-Updated: 2026-02-27 11:09:18
+Updated: 2026-03-15 13:14:49
 
-**Status**: ✅ PASS
-**Critical Issues**: 0
-**Total Issues**: 17
+**Status**: ❌ FAIL
+**Critical Issues**: 14
+**Total Issues**: 1933
 
 > [!NOTE]
 > If status is FAIL, please check the full report or run `warden scan` for details.

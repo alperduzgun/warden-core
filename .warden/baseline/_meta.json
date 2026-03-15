@@ -1,11 +1,11 @@
 {
   "version": "2.0",
   "created_at": null,
-  "updated_at": "2026-02-27T08:09:18.296200+00:00",
+  "updated_at": "2026-03-15T10:14:50.104715+00:00",
   "modules": [
     "unknown"
   ],
-  "total_findings": 19,
-  "total_debt": 19,
+  "total_findings": 3459,
+  "total_debt": 3459,
   "migrated_from_legacy": false
 }
