@@ -763,7 +763,8 @@ def print_findings_detail(result_data: dict, console: Console) -> None:
             if len(message) > 80:
                 message = message[:77] + "..."
 
-            sev_abbr = label[:3] if label != "CRITICAL" else "CRIT"
+            _ABBR = {"CRITICAL": "CRIT", "HIGH": "HIGH", "MEDIUM": "MED", "LOW": "LOW", "INFO": "INFO"}
+            sev_abbr = _ABBR.get(label, label[:4])
             console.print(
                 f"    {icon} [{color}]{sev_abbr:<4}[/]  [dim]{line_display:<6}[/]  {message}"
             )
