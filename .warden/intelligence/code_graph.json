@@ -1,160 +1,57 @@
 {
   "schemaVersion": "1.0.0",
   "nodes": {
-    "src/warden/analysis/application/triage_service.py::TriageService": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService",
-      "name": "TriageService",
+    "clean_python.py::Calculator": {
+      "fqn": "clean_python.py::Calculator",
+      "name": "Calculator",
       "kind": "class",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 49,
-      "module": "warden.analysis.application.triage_service",
+      "filePath": "clean_python.py",
+      "line": 12,
+      "module": "clean_python",
       "isTest": false,
       "bases": [],
       "metadata": {}
     },
-    "src/warden/analysis/application/triage_service.py::TriageService.__init__": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService.__init__",
-      "name": "__init__",
+    "clean_python.py::Calculator.add": {
+      "fqn": "clean_python.py::Calculator.add",
+      "name": "add",
       "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 102,
-      "module": "warden.analysis.application.triage_service",
+      "filePath": "clean_python.py",
+      "line": 15,
+      "module": "clean_python",
       "isTest": false,
       "bases": [],
       "metadata": {}
     },
-    "src/warden/analysis/application/triage_service.py::TriageService._determine_batch_size": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._determine_batch_size",
-      "name": "_determine_batch_size",
+    "clean_python.py::Calculator.multiply": {
+      "fqn": "clean_python.py::Calculator.multiply",
+      "name": "multiply",
       "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 125,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {
-        "decorators": [
-          "staticmethod"
-        ]
-      }
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService.batch_assess_risk_async": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService.batch_assess_risk_async",
-      "name": "batch_assess_risk_async",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 157,
-      "module": "warden.analysis.application.triage_service",
+      "filePath": "clean_python.py",
+      "line": 20,
+      "module": "clean_python",
       "isTest": false,
       "bases": [],
       "metadata": {}
     },
-    "src/warden/analysis/application/triage_service.py::TriageService._flush_cache": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._flush_cache",
-      "name": "_flush_cache",
+    "clean_python.py::Calculator.divide": {
+      "fqn": "clean_python.py::Calculator.divide",
+      "name": "divide",
       "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 248,
-      "module": "warden.analysis.application.triage_service",
+      "filePath": "clean_python.py",
+      "line": 25,
+      "module": "clean_python",
       "isTest": false,
       "bases": [],
       "metadata": {}
     },
-    "src/warden/analysis/application/triage_service.py::TriageService._get_llm_batch_score_async": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._get_llm_batch_score_async",
-      "name": "_get_llm_batch_score_async",
+    "clean_python.py::Calculator.sqrt": {
+      "fqn": "clean_python.py::Calculator.sqrt",
+      "name": "sqrt",
       "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 252,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {}
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService._parse_batch_response": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._parse_batch_response",
-      "name": "_parse_batch_response",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 288,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {}
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService._is_obviously_safe": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._is_obviously_safe",
-      "name": "_is_obviously_safe",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 319,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {}
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService._get_llm_score_async": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._get_llm_score_async",
-      "name": "_get_llm_score_async",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 323,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {}
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService._parse_response": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._parse_response",
-      "name": "_parse_response",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 342,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {}
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService._extract_json": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._extract_json",
-      "name": "_extract_json",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 362,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {}
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService._get_safe_batch_size": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._get_safe_batch_size",
-      "name": "_get_safe_batch_size",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 395,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {}
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService._determine_lane": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._determine_lane",
-      "name": "_determine_lane",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 412,
-      "module": "warden.analysis.application.triage_service",
-      "isTest": false,
-      "bases": [],
-      "metadata": {}
-    },
-    "src/warden/analysis/application/triage_service.py::TriageService._create_decision": {
-      "fqn": "src/warden/analysis/application/triage_service.py::TriageService._create_decision",
-      "name": "_create_decision",
-      "kind": "method",
-      "filePath": "src/warden/analysis/application/triage_service.py",
-      "line": 421,
-      "module": "warden.analysis.application.triage_service",
+      "filePath": "clean_python.py",
+      "line": 32,
+      "module": "clean_python",
       "isTest": false,
       "bases": [],
       "metadata": {}
@@ -162,264 +59,61 @@
   },
   "edges": [
     {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "__future__.annotations",
+      "source": "clean_python.py",
+      "target": "logging",
       "relation": "imports",
       "runtime": true,
       "metadata": {}
     },
     {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "json",
+      "source": "clean_python.py",
+      "target": "math",
       "relation": "imports",
       "runtime": true,
       "metadata": {}
     },
     {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "os",
+      "source": "clean_python.py",
+      "target": "typing.Union",
       "relation": "imports",
       "runtime": true,
       "metadata": {}
     },
     {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "re",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "time",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "pathlib.Path",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "typing.TYPE_CHECKING",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "psutil",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "structlog",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "warden.analysis.domain.triage_heuristics.is_heuristic_safe",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "warden.analysis.domain.triage_models.RiskScore",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "warden.analysis.domain.triage_models.TriageDecision",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "warden.analysis.domain.triage_models.TriageLane",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "warden.llm.providers.base.ILlmClient",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "warden.llm.types.LlmRequest",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "warden.validation.domain.frame.CodeFile",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService",
+      "source": "clean_python.py",
+      "target": "clean_python.py::Calculator",
       "relation": "defines",
       "runtime": true,
       "metadata": {}
     },
     {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService.__init__",
+      "source": "clean_python.py::Calculator",
+      "target": "clean_python.py::Calculator.add",
       "relation": "defines",
       "runtime": true,
       "metadata": {}
     },
     {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._determine_batch_size",
+      "source": "clean_python.py::Calculator",
+      "target": "clean_python.py::Calculator.multiply",
       "relation": "defines",
       "runtime": true,
       "metadata": {}
     },
     {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService.batch_assess_risk_async",
+      "source": "clean_python.py::Calculator",
+      "target": "clean_python.py::Calculator.divide",
       "relation": "defines",
       "runtime": true,
       "metadata": {}
     },
     {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._flush_cache",
+      "source": "clean_python.py::Calculator",
+      "target": "clean_python.py::Calculator.sqrt",
       "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._get_llm_batch_score_async",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._parse_batch_response",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._is_obviously_safe",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._get_llm_score_async",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._parse_response",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._extract_json",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._get_safe_batch_size",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._determine_lane",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py::TriageService",
-      "target": "src/warden/analysis/application/triage_service.py::TriageService._create_decision",
-      "relation": "defines",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "src/warden/shared/utils/llm_context.py",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "src/warden/analysis/application/triage_cache.py",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "src/warden/llm/providers/base.py",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "src/warden/validation/domain/frame.py",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "src/warden/analysis/domain/triage_models.py",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "src/warden/analysis/domain/triage_heuristics.py",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "src/warden/analysis/application/triage_service.py",
-      "target": "src/warden/llm/types.py",
-      "relation": "imports",
       "runtime": true,
       "metadata": {}
     }
   ],
-  "generated_at": "2026-02-27T07:56:21.560472+00:00"
+  "generated_at": "2026-03-15T22:54:47.466635+00:00"
 }

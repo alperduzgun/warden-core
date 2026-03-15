@@ -95,6 +95,7 @@ class SecurityFrame(ValidationFrame):
             from _internal.jwt_check import JWTMisconfigCheck
             from _internal.secrets_check import SecretsCheck
             from _internal.sql_injection_check import SQLInjectionCheck
+            from _internal.stale_api_check import StaleAPICheck
             from _internal.xss_check import XSSCheck
         except ImportError:
             logger.error("Failed to import internal checks")
@@ -109,6 +110,7 @@ class SecurityFrame(ValidationFrame):
         self.checks.register(CSRFCheck(self.config.get("csrf", {})))
         self.checks.register(WeakCryptoCheck(self.config.get("weak_crypto", {})))
         self.checks.register(JWTMisconfigCheck(self.config.get("jwt_misconfiguration", {})))
+        self.checks.register(StaleAPICheck(self.config.get("stale_api", {})))
 
         logger.info(
             "builtin_checks_registered",
