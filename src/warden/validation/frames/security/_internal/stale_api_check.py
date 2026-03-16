@@ -124,13 +124,6 @@ class StaleAPICheck(ValidationCheck):
             "reason": "optparse deprecated since Python 3.2",
         },
         {
-            "pattern": r"formatter\.",
-            "replacement": "custom formatter",
-            "language": "python",
-            "severity": "low",
-            "reason": "formatter module deprecated since Python 3.4",
-        },
-        {
             "pattern": r"pickle\.loads?\(",
             "replacement": "json.loads() or restricted unpickler",
             "language": "python",
@@ -138,14 +131,14 @@ class StaleAPICheck(ValidationCheck):
             "reason": "pickle.loads on untrusted data = RCE risk (CWE-502)",
         },
         {
-            "pattern": r"yaml\.load\([^)]*\)(?!.*Loader)",
+            "pattern": r"yaml\.load\((?!.*Loader)",
             "replacement": "yaml.safe_load()",
             "language": "python",
             "severity": "high",
             "reason": "yaml.load without SafeLoader = code execution risk",
         },
         {
-            "pattern": r"eval\(",
+            "pattern": r"(?<!\w)eval\(",
             "replacement": "ast.literal_eval() or JSON parsing",
             "language": "python",
             "severity": "high",
