@@ -329,6 +329,18 @@ def scan_command(
                             added = file_diff.get_all_added_lines()
                             if added:
                                 diff_changed_lines[file_diff.file_path] = added
+                        # Ensure deleted-only files are in the map with an empty
+                        # set so their findings are dropped rather than passing
+                        # through unfiltered. Deletion-only files have no '+' lines
+                        # so they never appear in the diff parser output above.
+                        cwd = Path.cwd()
+                        for abs_f in changed_files:
+                            try:
+                                rel_f = str(Path(abs_f).relative_to(cwd))
+                            except ValueError:
+                                rel_f = abs_f
+                            if rel_f not in diff_changed_lines:
+                                diff_changed_lines[rel_f] = set()
                         if diff_changed_lines:
                             _logger.info(
                                 "diff_line_map_built",

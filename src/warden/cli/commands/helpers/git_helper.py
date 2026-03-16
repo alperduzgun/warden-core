@@ -145,6 +145,11 @@ class GitHelper:
             if not self._ref_exists(target):
                 target = base_branch
                 if not self._ref_exists(target):
+                    logger.warning(
+                        "git_diff_output_no_base_ref",
+                        base_branch=base_branch,
+                        note="Both origin and local ref not found; skipping diff output (no line filtering)",
+                    )
                     return ""
 
             result = subprocess.run(
