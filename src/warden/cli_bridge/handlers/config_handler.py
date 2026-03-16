@@ -121,6 +121,7 @@ class ConfigHandler(BaseHandler):
         try:
             analysis_level_enum = AnalysisLevel(config_level.lower())
         except (ValueError, AttributeError):
+            logger.warning("invalid_analysis_level_in_config", value=config_level, fallback="standard")
             analysis_level_enum = AnalysisLevel.STANDARD
 
         pipeline_config = PipelineConfig(
