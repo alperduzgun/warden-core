@@ -107,3 +107,20 @@ def score_to_grade(score: float) -> str:
     if score >= 5.0:
         return "D"
     return "F"
+
+
+def score_to_grade(score: float) -> str:
+    """Convert a 0-10 quality score to a letter grade."""
+    if score >= 9.5:
+        return "A+"
+    if score >= 9.0:
+        return "A"
+    if score >= 8.0:
+        return "B+"
+    if score >= 7.0:
+        return "B"
+    if score >= 6.0:
+        return "C"
+    if score >= 5.0:
+        return "D"
+    return "F"
