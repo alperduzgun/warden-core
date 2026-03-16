@@ -6,7 +6,6 @@ tiny functions (below MIN_FUNCTION_LINES), single function (no pair),
 JS/TS detection, and normalisation behaviour.
 """
 
-import pytest
 
 from warden.ast.domain.enums import CodeLanguage
 from warden.validation.domain.frame import CodeFile
