@@ -169,10 +169,25 @@ def test_codex_send_async_with_cli():
     assert "--" in captured_cmd
 
 
+def _codex_authenticated() -> bool:
+    """Return True if codex CLI is installed and has OAuth tokens."""
+    import json
+    from pathlib import Path
+
+    if not __import__("shutil").which("codex"):
+        return False
+    auth_file = Path.home() / ".codex" / "auth.json"
+    try:
+        data = json.loads(auth_file.read_text())
+        return bool(data.get("tokens") or data.get("OPENAI_API_KEY"))
+    except Exception:
+        return False
+
+
 @pytest.mark.e2e
 @pytest.mark.skipif(
-    not __import__("shutil").which("codex"),
-    reason="codex CLI not installed",
+    not _codex_authenticated(),
+    reason="codex CLI not installed or not authenticated",
 )
 def test_codex_send_async_real_invocation():
     """Integration: real codex exec call with a trivial prompt."""
@@ -188,6 +203,8 @@ def test_codex_send_async_real_invocation():
         timeoutSeconds=45,
     )
     resp = asyncio.run(client.send_async(req))
+    if not resp.success and resp.error_message and "usage limit" in resp.error_message.lower():
+        pytest.skip(f"Codex usage limit reached: {resp.error_message}")
     assert resp.success is True, f"Expected success, got error: {resp.error_message}"
     assert resp.content.strip() != "", "Expected non-empty response"
     assert resp.duration_ms > 0

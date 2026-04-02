@@ -165,10 +165,15 @@ class CodexClient(ILlmClient):
             duration_ms = self._calc_duration_ms(start_time)
 
             if returncode != 0:
-                error = stderr_text.strip()
-                logger.error("codex_exec_failed", returncode=returncode, error=error[:200])
+                # codex writes all output (including errors) to stdout, not stderr.
+                # Extract ERROR lines from stdout for a clean message; fall back to
+                # last 400 chars of stdout or stderr if no ERROR lines found.
+                raw_error = stdout_text.strip() or stderr_text.strip()
+                error_lines = [l for l in raw_error.splitlines() if l.startswith("ERROR:")]
+                error = "\n".join(error_lines) if error_lines else raw_error[-400:]
+                logger.error("codex_exec_failed", returncode=returncode, error=error[:400])
                 return self._error_response(
-                    f"codex exec failed (exit {returncode}): {error[:200]}", model, duration_ms
+                    f"codex exec failed (exit {returncode}): {error}", model, duration_ms
                 )
 
             # Prefer the dedicated output file; fall back to stdout

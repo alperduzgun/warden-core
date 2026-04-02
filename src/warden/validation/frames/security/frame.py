@@ -265,6 +265,21 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
         Returns:
             FrameResult with aggregated findings from all checks
         """
+        # Defensive guard: skip empty or whitespace-only files to prevent
+        # bogus LLM timeout findings on 0-byte __init__.py files (#633).
+        if not code_file.content or not code_file.content.strip():
+            logger.debug("security_frame_skipped_empty_file", file_path=code_file.path)
+            return FrameResult(
+                frame_id=self.frame_id,
+                frame_name=self.name,
+                status="passed",
+                duration=0.0,
+                issues_found=0,
+                is_blocker=False,
+                findings=[],
+                metadata={"skipped": True, "reason": "empty_file"},
+            )
+
         start_time = time.perf_counter()
 
         logger.info(

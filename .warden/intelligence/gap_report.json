@@ -1,14 +1,11 @@
 {
   "orphanFiles": [],
   "orphanSymbols": [
-    "verify/corpus/python_sqli.py::get_db",
-    "verify/corpus/python_sqli.py::search_users",
-    "verify/corpus/python_sqli.py::search_items"
+    "tests/e2e/fixtures/sample_project/src/vulnerable.py::get_user",
+    "tests/e2e/fixtures/sample_project/src/vulnerable.py::run_command",
+    "tests/e2e/fixtures/sample_project/src/vulnerable.py::evaluate"
   ],
-  "brokenImports": [
-    "flask.Flask",
-    "flask.request"
-  ],
+  "brokenImports": [],
   "circularDeps": [],
   "unreachableFromEntry": [],
   "missingMixinImpl": [],
@@ -20,5 +17,5 @@
   "typeCheckingOnly": [],
   "unparseableFiles": [],
   "testOnlyConsumers": {},
-  "generated_at": "2026-03-16T11:46:57.159401+00:00"
+  "generated_at": "2026-04-02T18:53:48.536318+00:00"
 }

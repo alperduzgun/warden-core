@@ -163,6 +163,18 @@ class StaticPreFilter:
             logger.debug("static_prefilter_skip_large_file", path=file_path, size=len(source))
             return None
 
+        # ── Rule 0: Empty or whitespace-only files ────────────────────────
+        # Empty files cannot contain security issues — skip the LLM entirely
+        # and return orphan-only to avoid 15s timeout findings (#633).
+        if not source or not source.strip():
+            logger.debug("static_prefilter_hit_empty_file", path=file_path)
+            return {
+                "selected_frames": ["orphan"],
+                "confidence": 1.0,
+                "source": "static_prefilter",
+                "reason": "Empty or whitespace-only file — no code to analyze.",
+            }
+
         path_obj = Path(file_path)
         filename = path_obj.name.lower()
         parts = [p.lower() for p in path_obj.parts]

@@ -1,70 +1,55 @@
 {
   "schemaVersion": "1.0.0",
   "nodes": {
-    "verify/corpus/python_sqli.py::get_db": {
-      "fqn": "verify/corpus/python_sqli.py::get_db",
-      "name": "get_db",
+    "tests/e2e/fixtures/sample_project/src/vulnerable.py::get_user": {
+      "fqn": "tests/e2e/fixtures/sample_project/src/vulnerable.py::get_user",
+      "name": "get_user",
       "kind": "function",
-      "filePath": "verify/corpus/python_sqli.py",
-      "line": 10,
-      "module": "verify.corpus.python_sqli",
-      "isTest": false,
+      "filePath": "tests/e2e/fixtures/sample_project/src/vulnerable.py",
+      "line": 11,
+      "module": "tests.e2e.fixtures.sample_project.src.vulnerable",
+      "isTest": true,
       "bases": [],
       "metadata": {}
     },
-    "verify/corpus/python_sqli.py::search_users": {
-      "fqn": "verify/corpus/python_sqli.py::search_users",
-      "name": "search_users",
+    "tests/e2e/fixtures/sample_project/src/vulnerable.py::run_command": {
+      "fqn": "tests/e2e/fixtures/sample_project/src/vulnerable.py::run_command",
+      "name": "run_command",
       "kind": "function",
-      "filePath": "verify/corpus/python_sqli.py",
-      "line": 15,
-      "module": "verify.corpus.python_sqli",
-      "isTest": false,
+      "filePath": "tests/e2e/fixtures/sample_project/src/vulnerable.py",
+      "line": 16,
+      "module": "tests.e2e.fixtures.sample_project.src.vulnerable",
+      "isTest": true,
       "bases": [],
-      "metadata": {
-        "decorators": [
-          "<ast.Call object at 0x11c8abe90>"
-        ]
-      }
+      "metadata": {}
     },
-    "verify/corpus/python_sqli.py::search_items": {
-      "fqn": "verify/corpus/python_sqli.py::search_items",
-      "name": "search_items",
+    "tests/e2e/fixtures/sample_project/src/vulnerable.py::evaluate": {
+      "fqn": "tests/e2e/fixtures/sample_project/src/vulnerable.py::evaluate",
+      "name": "evaluate",
       "kind": "function",
-      "filePath": "verify/corpus/python_sqli.py",
-      "line": 24,
-      "module": "verify.corpus.python_sqli",
-      "isTest": false,
+      "filePath": "tests/e2e/fixtures/sample_project/src/vulnerable.py",
+      "line": 21,
+      "module": "tests.e2e.fixtures.sample_project.src.vulnerable",
+      "isTest": true,
       "bases": [],
-      "metadata": {
-        "decorators": [
-          "<ast.Call object at 0x11c9c8190>"
-        ]
-      }
+      "metadata": {}
     }
   },
   "edges": [
     {
-      "source": "verify/corpus/python_sqli.py",
-      "target": "sqlite3",
+      "source": "tests/e2e/fixtures/sample_project/src/vulnerable.py",
+      "target": "os",
       "relation": "imports",
       "runtime": true,
       "metadata": {}
     },
     {
-      "source": "verify/corpus/python_sqli.py",
-      "target": "flask.Flask",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "verify/corpus/python_sqli.py",
-      "target": "flask.request",
+      "source": "tests/e2e/fixtures/sample_project/src/vulnerable.py",
+      "target": "subprocess",
       "relation": "imports",
       "runtime": true,
       "metadata": {}
     }
   ],
-  "generated_at": "2026-03-16T11:46:57.159032+00:00"
+  "generated_at": "2026-04-02T18:53:48.535784+00:00"
 }

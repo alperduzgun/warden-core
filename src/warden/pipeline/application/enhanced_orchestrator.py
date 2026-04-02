@@ -217,6 +217,12 @@ class EnhancedPipelineOrchestrator(PhaseOrchestrator):
                 else:
                     content = file_path.read_text(encoding="utf-8")
 
+                # Skip empty or whitespace-only files — they produce bogus LLM
+                # timeout findings and cost unnecessary tokens (#633).
+                if not content or not content.strip():
+                    logger.debug("skipping_empty_file", file=str(file_path))
+                    continue
+
                 # Determine language from file extension
                 language = self._get_language_from_extension(file_path.suffix)
 

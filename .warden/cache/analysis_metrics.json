@@ -8,5 +8,22 @@
     "hash": "2d78cf4315002533ff8835b9d24806bf7bba42491cf771cb7a1103f5da390e75",
     "timestamp": 1773658289.784257,
     "result": {}
+  },
+  "test.py": {
+    "hash": "8640788993459b1c655d08ac5c57c58a5ffb6ad30c4aa607a25e50c3c37d1fcb",
+    "timestamp": 1774895596.333655,
+    "result": {
+      "complexity": "success=True cleanings=[] issues_found=0 suggestions=[] cleanup_score=100.0 files_modified=[] summary='No complexity issues found' duration=0.0 timestamp=datetime.datetime(2026, 3, 30, 21, 33, 16, 332636) metrics={} error_message=None analyzer_name='Complexity Analyzer' file_path='test.py'",
+      "duplication": "success=True cleanings=[] issues_found=0 suggestions=[] cleanup_score=100.0 files_modified=[] summary='No code duplication found' duration=0.0 timestamp=datetime.datetime(2026, 3, 30, 21, 33, 16, 332704) metrics={} error_message=None analyzer_name='Duplication Analyzer' file_path='test.py'",
+      "maintainability": "success=True cleanings=[] issues_found=0 suggestions=[] cleanup_score=100.0 files_modified=[] summary='Maintainability Index: 100.0/100' duration=0.0 timestamp=datetime.datetime(2026, 3, 30, 21, 33, 16, 332866) metrics={'maintainability_index': 100, 'quality_score': 10.0, 'halstead_volume': 2.0, 'halstead_difficulty': 0.0, 'code_smells': 0} error_message=None analyzer_name='Maintainability Analyzer' file_path='test.py'",
+      "naming": "success=True cleanings=[] issues_found=0 suggestions=[] cleanup_score=100.0 files_modified=[] summary='No naming issues found - code has good naming conventions' duration=0.0 timestamp=datetime.datetime(2026, 3, 30, 21, 33, 16, 332927) metrics={} error_message=None analyzer_name='Naming Analyzer' file_path='test.py'",
+      "documentation": "success=True cleanings=[] issues_found=0 suggestions=[] cleanup_score=100.0 files_modified=[] summary='Documentation coverage: 100.0%' duration=0.0 timestamp=datetime.datetime(2026, 3, 30, 21, 33, 16, 333236) metrics={'documentation_coverage': 100, 'quality_score': 10.0, 'functions_documented': 0, 'classes_documented': 0, 'comment_density': 0.0} error_message=None analyzer_name='Documentation Analyzer' file_path='test.py'",
+      "testability": "success=True cleanings=[] issues_found=0 suggestions=[] cleanup_score=100.0 files_modified=[] summary='Testability score: 10.0/10' duration=0.0 timestamp=datetime.datetime(2026, 3, 30, 21, 33, 16, 333331) metrics={'testability_score': 10, 'is_test_file': False} error_message=None analyzer_name='Testability Analyzer' file_path='test.py'",
+      "magic_numbers": "success=True cleanings=[] issues_found=0 suggestions=[] cleanup_score=100.0 files_modified=[] summary='No magic numbers found' duration=0.0 timestamp=datetime.datetime(2026, 3, 30, 21, 33, 16, 333386) metrics={} error_message=None analyzer_name='Magic Number Analyzer' file_path='test.py'",
+      "lsp_diagnostics": {
+        "diagnostics": [],
+        "score": 10.0
+      }
+    }
   }
 }
