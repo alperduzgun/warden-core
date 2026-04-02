@@ -102,6 +102,9 @@ class PipelineConfig(BaseDomainModel):
     # LSP Integration (NEW!)
     lsp_config: dict[str, Any] | None = None  # LSP integration configuration (enabled, servers)
 
+    # Runtime state (not serialized) — wired by PreAnalysisExecutor after phase completes
+    memory_manager: Any | None = Field(default=None, exclude=True)  # LLM verification cache
+
     def to_json(self) -> dict[str, Any]:
         """Convert to Panel-compatible JSON."""
         data = super().to_json()
