@@ -6,6 +6,7 @@ Uses streaming mode so long CPU-side generation does not hit read timeouts.
 """
 
 import json
+import os
 import time
 
 import httpx
@@ -19,6 +20,14 @@ from ..types import LlmProvider, LlmRequest, LlmResponse
 from .base import ILlmClient
 
 logger = get_logger(__name__)
+
+# CI detection for aggressive fail-fast
+_IS_CI = os.environ.get("CI", "").lower() == "true" or os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+
+# Per-request timeout for Ollama. 120s was too short for qwen2.5-coder:3b on
+# GitHub-hosted runners (~130s needed). Default 300s works for all environments.
+# Override via WARDEN_OLLAMA_TIMEOUT env var for special CI configurations.
+_OLLAMA_TIMEOUT: float = float(os.environ.get("WARDEN_OLLAMA_TIMEOUT", "300"))
 
 
 class ModelNotFoundError(Exception):
@@ -44,30 +53,37 @@ class OllamaClient(ILlmClient):
         self._default_model = config.default_model or "qwen2.5-coder:3b"
         # Cache of models confirmed missing — prevents repeated 404s
         self._missing_models: set[str] = set()
-        # Read timeout derived from benchmark constants so it scales automatically.
-        # = BENCHMARK_TIMEOUT_S + BENCHMARK_TIMEOUT_S/3 (generation_buffer)
-        # Calibrated at scan startup once the speed benchmark completes.
+        # Read timeout for streaming: default derived from benchmark constants, but
+        # clamped to at least WARDEN_OLLAMA_TIMEOUT so slow CI runners (qwen2.5-coder:3b
+        # needs ~130s prefill on GitHub-hosted runners) never hit ReadTimeout.
+        # Calibrated at scan startup once the speed benchmark completes via set_read_timeout().
         _gen_buf = ProviderSpeedBenchmarkService.BENCHMARK_TIMEOUT_S / 3
-        self._read_timeout: float = ProviderSpeedBenchmarkService.BENCHMARK_TIMEOUT_S + _gen_buf
+        _benchmark_default = ProviderSpeedBenchmarkService.BENCHMARK_TIMEOUT_S + _gen_buf
+        self._read_timeout: float = max(_benchmark_default, _OLLAMA_TIMEOUT)
 
         logger.debug("ollama_client_initialized", endpoint=self._endpoint, default_model=self._default_model)
 
     def set_read_timeout(self, seconds: float) -> None:
         """Calibrate the per-chunk read timeout used during streaming.
 
-        Floor = BENCHMARK_TIMEOUT_S / 3 (generation buffer) so the floor
-        scales with the benchmark window automatically.
+        Floor is the greater of BENCHMARK_TIMEOUT_S/3 and WARDEN_OLLAMA_TIMEOUT,
+        ensuring slow CI runners (qwen2.5-coder:3b ~130s prefill) never drop below
+        the configured pipeline timeout.
         """
         from warden.llm.provider_speed_benchmark import ProviderSpeedBenchmarkService
 
-        floor = ProviderSpeedBenchmarkService.BENCHMARK_TIMEOUT_S / 3
+        floor = max(ProviderSpeedBenchmarkService.BENCHMARK_TIMEOUT_S / 3, _OLLAMA_TIMEOUT)
         self._read_timeout = max(floor, seconds)
 
     @property
     def provider(self) -> LlmProvider:
         return LlmProvider.OLLAMA
 
-    @resilient(name="provider_send", timeout_seconds=300.0, retry_max_attempts=2)
+    @resilient(
+        name="provider_send",
+        timeout_seconds=_OLLAMA_TIMEOUT,
+        retry_max_attempts=1 if _IS_CI else 2,
+    )
     async def send_async(self, request: LlmRequest) -> LlmResponse:
         """
         Send a request to the local Ollama instance.

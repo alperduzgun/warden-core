@@ -17,6 +17,9 @@ jobs:
       WARDEN_LLM_PROVIDER: ollama
       WARDEN_BLOCKED_PROVIDERS: "claude_code,codex"
       OLLAMA_HOST: http://localhost:11434
+      WARDEN_OLLAMA_TIMEOUT: "300"  # GitHub-hosted runners are slower; qwen2.5-coder:3b needs ~130s
+      WARDEN_OLLAMA_CONCURRENCY: "1"  # CPU-only Ollama serialises internally; 1 slot avoids semaphore contention
+      WARDEN_FILE_CONCURRENCY: "1"    # Prevents asyncio.wait_for firing while a request is queued
 
     steps:
       - name: Checkout Code
