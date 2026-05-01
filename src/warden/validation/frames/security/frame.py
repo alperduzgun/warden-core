@@ -15,6 +15,7 @@ from warden.pipeline.application.orchestrator.result_aggregator import normalize
 from warden.shared.infrastructure.logging import get_logger
 from warden.validation.domain.check import CheckContext, CheckRegistry, CheckResult, ValidationCheck
 from warden.suppression.matcher import SuppressionMatcher
+from warden.validation.frames.security.library_catalog import LibraryCatalog
 from warden.validation.domain.enums import (
     FrameApplicability,
     FrameCategory,
@@ -321,6 +322,9 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
         # Parse inline linter suppressions (noqa, nosec, warden-ignore) once per file
         suppression_matcher = SuppressionMatcher(config=None)
         ctx.linter_suppressions = suppression_matcher.get_suppressed_lines(code_file.content)
+
+        # Attach library-semantics catalog
+        ctx.library_catalog = LibraryCatalog.load()
 
         # STEP 1: Execute pattern checks
         check_results: list[CheckResult] = []

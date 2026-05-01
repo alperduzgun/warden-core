@@ -236,6 +236,17 @@ class FPExclusionRegistry:
                 )
                 return ExclusionResult(is_excluded=True, reason="library_safe_pattern")
 
+        # Layer 2.5: structured library-semantics catalog → hard exclude
+        if check_id == "sql-injection":
+            try:
+                from warden.validation.frames.security.library_catalog import LibraryCatalog
+                catalog = LibraryCatalog.load()
+                combined = "\n".join(all_lines)
+                if catalog.has_safe_sink_in_text(combined):
+                    return ExclusionResult(is_excluded=True, reason="library_catalog_safe_sink")
+            except Exception:
+                pass
+
         # Layer 3: parameterization evidence → soft (lower confidence)
         if check_id == "sql-injection" and _has_parameterization_evidence(context_lines):
             logger.debug("fp_confidence_reduced_parameterization", check=check_id)

@@ -1,0 +1,52 @@
+# Library Semantics Catalog
+# Maps library methods to safety contracts for context-aware security checks.
+
+safe_sinks:
+  # asyncpg — parameterized queries are safe regardless of f-string content
+  - method: "asyncpg.execute"
+    safe_when: "args[1] is *params"
+  - method: "asyncpg.fetch"
+    safe_when: "args[1] is *params"
+  - method: "asyncpg.fetchrow"
+    safe_when: "args[1] is *params"
+  - method: "asyncpg.fetchval"
+    safe_when: "args[1] is *params"
+  - method: "asyncpg.executemany"
+    safe_when: "args[1] is *params"
+  # SQLAlchemy text() with named bindparams
+  - method: "sqlalchemy.text"
+    safe_when: "uses :named bindparam"
+
+aliased_builtins:
+  # redis.eval() executes Lua, not Python eval()
+  - method: "redis.Redis.eval"
+    alias_for: "lua-script"
+  - method: "redis.asyncio.Redis.eval"
+    alias_for: "lua-script"
+  - method: "aioredis.Redis.eval"
+    alias_for: "lua-script"
+  - method: "redis.client.Redis.eval"
+    alias_for: "lua-script"
+
+orm_safe:
+  # Django ORM — always parameterized internally
+  - module: "django.db.models"
+    methods:
+      - "filter"
+      - "exclude"
+      - "get"
+      - "annotate"
+      - "aggregate"
+      - "create"
+      - "update"
+      - "delete"
+  # SQLAlchemy ORM — always parameterized internally
+  - module: "sqlalchemy.orm"
+    methods:
+      - "query"
+      - "filter"
+      - "filter_by"
+      - "get"
+      - "first"
+      - "all"
+      - "count"

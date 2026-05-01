@@ -467,6 +467,17 @@ class PythonTaintStrategy:
                     if best is None or len(sink_pattern) > len(best[0]):
                         best = (sink_pattern, sink_type)
             if best:
+                # Skip library methods that share a name with a builtin but are safe
+                # (e.g. redis.eval() executes Lua, not Python code).
+                if best[1] == "CODE-execution":
+                    try:
+                        from warden.validation.frames.security.library_catalog import LibraryCatalog
+                        catalog = LibraryCatalog.load()
+                        alias = catalog.is_aliased_builtin(func_name)
+                        if alias and alias != "eval":
+                            return None
+                    except Exception:
+                        pass
                 return (func_name, best[1])
 
             if self._signal_engine and self._signal_engine.is_available():
