@@ -24,8 +24,22 @@ class SuppressionMatcher:
     1. Global rules
     2. Ignored files
     3. Configuration entries
-    4. Inline comments
+    4. Inline comments (warden-ignore, noqa, nosec)
     """
+
+    # Map ruff / bandit rule codes to warden check IDs.
+    _LINT_ALIAS_TABLE: dict[str, str] = {
+        "S608": "sql-injection",
+        "B608": "sql-injection",
+        "S105": "hardcoded-password",
+        "B105": "hardcoded-password",
+        "S107": "hardcoded-secret",
+        "B107": "hardcoded-secret",
+        "S301": "unsafe-pickle",
+        "B301": "unsafe-pickle",
+        "S307": "unsafe-eval",
+        "B307": "unsafe-eval",
+    }
 
     def __init__(self, config: SuppressionConfig | None = None):
         """
@@ -44,6 +58,10 @@ class SuppressionMatcher:
             re.compile(r"//\s*warden-ignore(?:\s*:\s*(.+?))?\s*$"),
             # Multi-line comment: /* warden-ignore */ or /* warden-ignore: rule1 */
             re.compile(r"/\*\s*warden-ignore(?:\s*:\s*(.+?))?\s*\*/"),
+            # noqa / nosec (Python-style)
+            re.compile(r"#\s*(noqa|nosec)(?:\s*[:=]?\s*([A-Z]\d+(?:[,\s]+[A-Z]\d+)*))?\s*$"),
+            # noqa / nosec (JS-style)
+            re.compile(r"//\s*(noqa|nosec)(?:\s*[:=]?\s*([A-Z]\d+(?:[,\s]+[A-Z]\d+)*))?\s*$"),
         ]
 
     def is_suppressed(
@@ -179,11 +197,22 @@ class SuppressionMatcher:
         for pattern in self._inline_patterns:
             match = pattern.search(line_content)
             if match:
-                rules_str = match.group(1)
+                raw = match.group(1)
+                # noqa / nosec patterns put the keyword in group(1) and codes in group(2)
+                if raw in ("noqa", "nosec"):
+                    rules_str = match.group(2) if match.lastindex and match.lastindex >= 2 else None
+                else:
+                    rules_str = raw
+
                 if rules_str:
-                    # Specific rules
-                    rules = [rule.strip() for rule in rules_str.split(",") if rule.strip()]
-                    return set(rules)
+                    # Specific rules — split on comma, semicolon, or whitespace
+                    raw_rules = [rule.strip() for rule in re.split(r"[,;\s]+", rules_str) if rule.strip()]
+                    # Map lint aliases (S608 → sql-injection, etc.)
+                    mapped_rules: set[str] = set()
+                    for rr in raw_rules:
+                        mapped = self._LINT_ALIAS_TABLE.get(rr, rr)
+                        mapped_rules.add(mapped)
+                    return mapped_rules
                 else:
                     # Suppress all rules
                     return set()

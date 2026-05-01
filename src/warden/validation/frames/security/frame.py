@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 from warden.pipeline.application.orchestrator.result_aggregator import normalize_finding_to_dict
 from warden.shared.infrastructure.logging import get_logger
 from warden.validation.domain.check import CheckContext, CheckRegistry, CheckResult, ValidationCheck
+from warden.suppression.matcher import SuppressionMatcher
 from warden.validation.domain.enums import (
     FrameApplicability,
     FrameCategory,
@@ -316,6 +317,10 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
         )
         if check_context is not None:
             ctx.imports = getattr(check_context, "imports", [])
+
+        # Parse inline linter suppressions (noqa, nosec, warden-ignore) once per file
+        suppression_matcher = SuppressionMatcher(config=None)
+        ctx.linter_suppressions = suppression_matcher.get_suppressed_lines(code_file.content)
 
         # STEP 1: Execute pattern checks
         check_results: list[CheckResult] = []
