@@ -13,6 +13,7 @@ from warden.validation.domain.check import (
     CheckResult,
     CheckSeverity,
     ValidationCheck,
+    CheckContext,
 )
 from warden.validation.domain.frame import CodeFile
 
@@ -96,7 +97,7 @@ class SensitiveLoggingCheck(ValidationCheck):
     author = "Warden Security Team"
     enabled_by_default = True
 
-    async def execute_async(self, code_file: CodeFile, context=None) -> CheckResult:
+    async def execute_async(self, code_file: CodeFile, context: CheckContext | None = None) -> CheckResult:
         """Execute sensitive logging detection."""
         findings: list[CheckFinding] = []
         lines = code_file.content.split("\n")

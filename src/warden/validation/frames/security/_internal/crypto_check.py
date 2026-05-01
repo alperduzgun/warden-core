@@ -20,6 +20,7 @@ from warden.validation.domain.check import (
     CheckResult,
     CheckSeverity,
     ValidationCheck,
+    CheckContext,
 )
 from warden.validation.domain.frame import CodeFile
 
@@ -258,7 +259,7 @@ class WeakCryptoCheck(ValidationCheck):
         # Safe context patterns already include word boundaries
         self._compiled_safe_patterns = [re.compile(pattern, re.IGNORECASE) for pattern in self.SAFE_CONTEXT_KEYWORDS]
 
-    async def execute_async(self, code_file: CodeFile, context=None) -> CheckResult:
+    async def execute_async(self, code_file: CodeFile, context: CheckContext | None = None) -> CheckResult:
         """Execute weak cryptography detection."""
         findings: list[CheckFinding] = []
         lines = code_file.content.split("\n")

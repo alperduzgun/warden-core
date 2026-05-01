@@ -27,6 +27,7 @@ from warden.llm.prompts.tool_instructions import get_tool_enhanced_prompt
 from warden.pipeline.application.orchestrator.result_aggregator import normalize_finding_to_dict
 from warden.shared.chunking import ChunkingConfig, ChunkingService
 from warden.shared.infrastructure.logging import get_logger
+from warden.validation.domain.check import CheckContext
 from warden.validation.domain.enums import (
     FrameApplicability,
     FrameCategory,
@@ -1100,7 +1101,7 @@ Identify external dependencies and missing resilience patterns. Return JSON."""
         all_check_findings = []
         for check_cls in (TimeoutCheck, CircuitBreakerCheck, ErrorHandlingCheck):
             try:
-                result = await check_cls().execute_async(code_file)
+                result = await check_cls().execute_async(code_file, CheckContext())
                 all_check_findings.extend(result.findings)
             except Exception as exc:
                 logger.warning(

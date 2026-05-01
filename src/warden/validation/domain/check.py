@@ -22,10 +22,10 @@ Example:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from warden.shared.infrastructure.logging import get_logger
 
@@ -44,6 +44,23 @@ class CheckSeverity(str, Enum):
     MEDIUM = "medium"  # Recommend fix
     LOW = "low"  # Nice to fix
     INFO = "info"  # Informational only
+
+
+@dataclass
+class CheckContext:
+    """
+    Unified context object passed to every validation check.
+    Populated incrementally across the context-aware rebuild steps.
+    """
+
+    file_type: Literal["src", "test", "config", "example"] = "src"
+    imports: list[str] = field(default_factory=list)
+    framework: str | None = None
+    project_deps: frozenset[str] = field(default_factory=frozenset)
+    linter_suppressions: dict[int, set[str]] = field(default_factory=dict)
+    taint_paths_for_file: list[Any] = field(default_factory=list)
+    library_catalog: Any | None = None
+    is_test_file: bool = False
 
 
 @dataclass
@@ -194,15 +211,16 @@ class ValidationCheck(ABC):
             raise ValueError(f"{self.__class__.__name__} must define 'name' attribute")
 
     @abstractmethod
-    async def execute_async(self, code_file: CodeFile, context: Any | None = None) -> CheckResult:  # type: ignore[name-defined]
+    async def execute_async(self, code_file: CodeFile, context: CheckContext | None = None) -> CheckResult:  # type: ignore[name-defined]
         """
         Execute validation check on code file.
 
         Args:
             code_file: Code file to validate
-            context: Optional cross-file context (CrossFileCheckContext or PipelineContext).
-                     Checks may use this for import resolution, constant propagation, and
-                     cross-file taint tracking. Always guard with ``if context is not None``.
+            context: Optional unified CheckContext. Checks may use this for import
+                     resolution, constant propagation, cross-file taint tracking,
+                     linter suppression annotations, and library semantics.
+                     Always guard with ``if context is not None``.
 
         Returns:
             CheckResult with findings

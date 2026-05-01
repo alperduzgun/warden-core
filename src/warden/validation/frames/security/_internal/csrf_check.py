@@ -17,6 +17,7 @@ from warden.validation.domain.check import (
     CheckResult,
     CheckSeverity,
     ValidationCheck,
+    CheckContext,
 )
 from warden.validation.domain.frame import CodeFile
 
@@ -90,7 +91,7 @@ class CSRFCheck(ValidationCheck):
         self._csurf_pattern = re.compile(r"""csurf""")
         self._csrf_middleware_js_pattern = re.compile(r"""csrf|csrfProtection|csrfToken|_csrf""")
 
-    async def execute_async(self, code_file: CodeFile, context=None) -> CheckResult:
+    async def execute_async(self, code_file: CodeFile, context: CheckContext | None = None) -> CheckResult:
         """Execute CSRF protection detection."""
         findings: list[CheckFinding] = []
 

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 from warden.pipeline.application.orchestrator.result_aggregator import normalize_finding_to_dict
 from warden.shared.infrastructure.logging import get_logger
-from warden.validation.domain.check import CheckRegistry, CheckResult, ValidationCheck
+from warden.validation.domain.check import CheckContext, CheckRegistry, CheckResult, ValidationCheck
 from warden.validation.domain.enums import (
     FrameApplicability,
     FrameCategory,
@@ -309,6 +309,14 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
                 logger.debug("check_context_build_failed", error=str(e))
                 check_context = cross_file_ctx  # Fallback: pass raw ctx
 
+        # Build unified CheckContext for all security checks
+        ctx = CheckContext(
+            framework=getattr(context, "framework", None).value if getattr(context, "framework", None) else None,
+            taint_paths_for_file=getattr(context, "taint_paths", {}).get(str(code_file.path), []) if context else [],
+        )
+        if check_context is not None:
+            ctx.imports = getattr(check_context, "imports", [])
+
         # STEP 1: Execute pattern checks
         check_results: list[CheckResult] = []
         for check in enabled_checks:
@@ -320,7 +328,7 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
                     file_path=code_file.path,
                 )
 
-                result = await check.execute_async(code_file, check_context or context)
+                result = await check.execute_async(code_file, ctx)
                 check_results.append(result)
 
                 logger.debug(
@@ -903,7 +911,7 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
                 check_results: list[CheckResult] = []
                 for check in enabled_checks:
                     try:
-                        result = await check.execute_async(code_file)
+                        result = await check.execute_async(code_file, CheckContext())
                         check_results.append(result)
                     except Exception as e:
                         logger.error("batch_check_failed", check=check.name, file=code_file.path, error=str(e))

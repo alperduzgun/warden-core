@@ -15,6 +15,7 @@ from warden.validation.domain.check import (
     CheckResult,
     CheckSeverity,
     ValidationCheck,
+    CheckContext,
 )
 from warden.validation.domain.fp_exclusions import get_fp_exclusion_registry
 from warden.validation.domain.frame import CodeFile
@@ -117,7 +118,7 @@ class ErrorHandlingCheck(ValidationCheck):
         r"node-fetch",
     ]
 
-    async def execute_async(self, code_file: CodeFile) -> CheckResult:
+    async def execute_async(self, code_file: CodeFile, context: CheckContext | None = None) -> CheckResult:
         """Execute error handling check."""
         findings: list[CheckFinding] = []
         lines_list = code_file.content.split("\n")
