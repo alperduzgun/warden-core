@@ -133,6 +133,7 @@ class HardcodedPasswordCheck(ValidationCheck):
         findings: list[CheckFinding] = []
         lines = code_file.content.split("\n")
         in_docstring = False
+        is_test = getattr(context, "is_test_file", False) if context else False
 
         for line_num, line in enumerate(lines, start=1):
             stripped = line.strip()
@@ -199,13 +200,13 @@ class HardcodedPasswordCheck(ValidationCheck):
                             ),
                             documentation_url="https://cwe.mitre.org/data/definitions/798.html",
                             # High confidence: check already filters env vars, comments, docstrings
-                            pattern_confidence=0.88,
+                            pattern_confidence=0.20 if is_test else 0.88,
                         )
                     )
                     break  # Only report once per line
 
         # Check for common weak passwords
-        findings.extend(self._check_weak_passwords(code_file))
+        findings.extend(self._check_weak_passwords(code_file, is_test))
 
         return CheckResult(
             check_id=self.id,
@@ -256,7 +257,7 @@ class HardcodedPasswordCheck(ValidationCheck):
         # Exclude template variables
         return not ("{{" in value or "}}" in value or "${" in value)
 
-    def _check_weak_passwords(self, code_file: CodeFile) -> list[CheckFinding]:
+    def _check_weak_passwords(self, code_file: CodeFile, is_test: bool = False) -> list[CheckFinding]:
         """Check for common weak passwords."""
         findings: list[CheckFinding] = []
         in_docstring = False
@@ -317,7 +318,7 @@ class HardcodedPasswordCheck(ValidationCheck):
                             ),
                             documentation_url="https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password",
                             # Lower confidence for common-word matches vs hardcoded literal patterns
-                            pattern_confidence=0.72,
+                            pattern_confidence=0.20 if is_test else 0.72,
                         )
                     )
                     break

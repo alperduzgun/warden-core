@@ -311,10 +311,23 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
                 logger.debug("check_context_build_failed", error=str(e))
                 check_context = cross_file_ctx  # Fallback: pass raw ctx
 
+        # Determine file role
+        path_str = str(code_file.path).lower()
+        filename = path_str.split("/")[-1]
+        is_test = (
+            "/tests/" in path_str
+            or "/test/" in path_str
+            or filename.startswith("test_")
+            or filename.endswith("_test.py")
+            or filename == "conftest.py"
+        )
+
         # Build unified CheckContext for all security checks
         ctx = CheckContext(
+            file_type="test" if is_test else "src",
             framework=getattr(context, "framework", None).value if getattr(context, "framework", None) else None,
             taint_paths_for_file=getattr(context, "taint_paths", {}).get(str(code_file.path), []) if context else [],
+            is_test_file=is_test,
         )
         if check_context is not None:
             ctx.imports = getattr(check_context, "imports", [])

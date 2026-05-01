@@ -109,6 +109,7 @@ class SecretsCheck(ValidationCheck):
     async def execute_async(self, code_file: CodeFile, context: CheckContext | None = None) -> CheckResult:
         """Execute secrets detection."""
         findings: list[CheckFinding] = []
+        is_test = getattr(context, "is_test_file", False) if context else False
 
         for line_num, line in enumerate(code_file.content.split("\n"), start=1):
             # Skip if line uses environment variables (safe)
@@ -164,6 +165,7 @@ class SecretsCheck(ValidationCheck):
                                 f"❌ BAD: api_key = '{masked_secret}' (hardcoded)"
                             ),
                             documentation_url="https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password",
+                            pattern_confidence=0.20 if is_test else 0.85,
                         )
                     )
 

@@ -219,6 +219,18 @@ class FPExclusionRegistry:
             logger.debug("fp_excluded_scanner_impl", check=check_id, file=file_path[-60:])
             return ExclusionResult(is_excluded=True, reason="scanner_implementation_file")
 
+        # Layer 0.5: test files → hard exclude credential-class findings
+        path_lower = file_path.lower() if file_path else ""
+        is_test = (
+            "/tests/" in path_lower
+            or "/test/" in path_lower
+            or path_lower.split("/")[-1].startswith("test_")
+            or path_lower.split("/")[-1].endswith("_test.py")
+            or path_lower.split("/")[-1] == "conftest.py"
+        )
+        if is_test and check_id in {"hardcoded-password", "secrets"}:
+            return ExclusionResult(is_excluded=True, reason="test_file_credential_check")
+
         # Layer 1: comment / docstring lines → hard exclude
         if _is_comment_line(matched_line):
             logger.debug("fp_excluded_comment", check=check_id, line=matched_line[:80])
