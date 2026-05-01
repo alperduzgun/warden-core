@@ -85,6 +85,13 @@ class CheckFinding:
     # matching. None means the check did not assign a confidence (treated as 1.0
     # for backward compatibility with existing deterministic checks).
     pattern_confidence: float | None = None
+    # Dimensions of context that were consulted when producing this finding.
+    context_dimensions_checked: list[str] = field(default_factory=list)
+
+    def add_dimension(self, dim: str) -> None:
+        """Record that a context dimension was checked."""
+        if dim not in self.context_dimensions_checked:
+            self.context_dimensions_checked.append(dim)
 
     def to_json(self) -> dict[str, Any]:
         """Serialize to Panel JSON."""
@@ -101,6 +108,8 @@ class CheckFinding:
         }
         if self.pattern_confidence is not None:
             result["patternConfidence"] = self.pattern_confidence
+        if self.context_dimensions_checked:
+            result["contextDimensionsChecked"] = self.context_dimensions_checked
         return result
 
 
@@ -330,6 +339,26 @@ class ValidationCheck(ABC):
         except Exception as e:
             logger.warning("suppression_matcher_init_failed", check=self.id, error=str(e))
             return None
+
+    def _annotate_findings(self, findings: list[CheckFinding], context: CheckContext | None) -> None:
+        """
+        Populate ``context_dimensions_checked`` on every finding.
+        Called automatically by frames after check execution.
+        """
+        dims: list[str] = ["regex-line-scan"]
+        if context:
+            dims.append("check-context-present")
+            if context.is_test_file:
+                dims.append("test-file-checked")
+            if context.linter_suppressions:
+                dims.append("linter-suppressions-present")
+            if context.library_catalog:
+                dims.append("library-catalog-checked")
+            if context.taint_paths_for_file:
+                dims.append("taint-paths-available")
+        for finding in findings:
+            for d in dims:
+                finding.add_dimension(d)
 
     def __repr__(self) -> str:
         """String representation for logging."""

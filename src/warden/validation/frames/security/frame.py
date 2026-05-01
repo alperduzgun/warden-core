@@ -351,6 +351,7 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
                 )
 
                 result = await check.execute_async(code_file, ctx)
+                check._annotate_findings(result.findings, ctx)
                 check_results.append(result)
 
                 logger.debug(
@@ -934,6 +935,7 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
                 for check in enabled_checks:
                     try:
                         result = await check.execute_async(code_file, CheckContext())
+                        check._annotate_findings(result.findings, CheckContext())
                         check_results.append(result)
                     except Exception as e:
                         logger.error("batch_check_failed", check=check.name, file=code_file.path, error=str(e))

@@ -1102,6 +1102,7 @@ Identify external dependencies and missing resilience patterns. Return JSON."""
         for check_cls in (TimeoutCheck, CircuitBreakerCheck, ErrorHandlingCheck):
             try:
                 result = await check_cls().execute_async(code_file, CheckContext())
+                check_cls()._annotate_findings(result.findings, CheckContext())
                 all_check_findings.extend(result.findings)
             except Exception as exc:
                 logger.warning(
