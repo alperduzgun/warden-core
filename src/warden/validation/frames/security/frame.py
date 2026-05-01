@@ -825,6 +825,37 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
 
         all_findings = self._aggregate_findings(check_results)
 
+        # Post-aggregation: cross-pass join — taint suppresses regex findings
+        # when no tainted source→sink path exists for the same line.
+        _REGEX_CHECK_IDS = {
+            "sql-injection",
+            "xss",
+            "hardcoded-password",
+            "sensitive-logging",
+            "secrets",
+            "path-traversal",
+            "open-redirect",
+            "csrf",
+        }
+        if taint_paths:
+            taint_sink_lines = {
+                getattr(tp.sink, "line", 0) for tp in taint_paths if hasattr(tp, "sink")
+            }
+            for finding in all_findings:
+                if finding.check_id not in _REGEX_CHECK_IDS:
+                    continue
+                loc = finding.location or ""
+                line_no = 0
+                if ":" in loc:
+                    try:
+                        line_no = int(loc.rsplit(":", 1)[-1])
+                    except ValueError:
+                        pass
+                if line_no and line_no not in taint_sink_lines:
+                    current = finding.pattern_confidence or 1.0
+                    finding.pattern_confidence = min(current, 0.20)
+                    finding.add_dimension("taint-cleared")
+
         # Post-aggregation: enrich findings with taint paths (Source-to-Sink tracking)
         if taint_paths:
             for finding in all_findings:
