@@ -130,15 +130,30 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
             from _internal.sensitive_logging_check import SensitiveLoggingCheck
             from _internal.path_traversal_check import PathTraversalCheck
             from _internal.cross_file_taint_check import CrossFileTaintCheck
+            # AST-based replacements (feature-flagged)
+            from _internal.sql_injection_check_ast import SQLInjectionASTCheck
+            from _internal.hardcoded_password_check_ast import HardcodedPasswordASTCheck
+            from _internal.sensitive_logging_check_ast import SensitiveLoggingASTCheck
+            from _internal.eval_detection_ast import EvalDetectionASTCheck
         except ImportError:
             logger.error("Failed to import internal checks")
             return
 
+        use_ast = self.config.get("use_ast_checks", False)
+
         # Register all built-in checks
-        self.checks.register(SQLInjectionCheck(self.config.get("sql_injection", {})))
+        if use_ast:
+            self.checks.register(SQLInjectionASTCheck(self.config.get("sql_injection", {})))
+            self.checks.register(HardcodedPasswordASTCheck(self.config.get("hardcoded_password", {})))
+            self.checks.register(SensitiveLoggingASTCheck(self.config.get("sensitive_logging", {})))
+            self.checks.register(EvalDetectionASTCheck(self.config.get("eval_detection", {})))
+        else:
+            self.checks.register(SQLInjectionCheck(self.config.get("sql_injection", {})))
+            self.checks.register(HardcodedPasswordCheck(self.config.get("hardcoded_password", {})))
+            self.checks.register(SensitiveLoggingCheck(self.config.get("sensitive_logging", {})))
+
         self.checks.register(XSSCheck(self.config.get("xss", {})))
         self.checks.register(SecretsCheck(self.config.get("secrets", {})))
-        self.checks.register(HardcodedPasswordCheck(self.config.get("hardcoded_password", {})))
         self.checks.register(HTTPSecurityCheck(self.config.get("http_security", {})))
         self.checks.register(CSRFCheck(self.config.get("csrf", {})))
         self.checks.register(WeakCryptoCheck(self.config.get("weak_crypto", {})))
@@ -146,7 +161,6 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
         self.checks.register(PhantomPackageCheck(self.config.get("phantom_package", {})))
         self.checks.register(StaleAPICheck(self.config.get("stale_api", {})))
         self.checks.register(OpenRedirectCheck(self.config.get("open_redirect", {})))
-        self.checks.register(SensitiveLoggingCheck(self.config.get("sensitive_logging", {})))
         self.checks.register(PathTraversalCheck(self.config.get("path_traversal", {})))
         self.checks.register(CrossFileTaintCheck(self.config.get("cross_file_taint", {})))
 
