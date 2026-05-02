@@ -866,7 +866,7 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
             if check_id not in _CROSSPASS_CATEGORIES:
                 continue
             line_no = finding.line
-            if line_no and line_no not in taint_sink_lines:
+            if taint_sink_lines and line_no and line_no not in taint_sink_lines:
                 current = finding.pattern_confidence or 1.0
                 finding.pattern_confidence = min(current, 0.20)
                 finding.add_dimension("taint-cleared")

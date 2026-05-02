@@ -276,7 +276,7 @@ class TestFPExclusionRegistry:
         assert result.is_excluded is True
         assert result.reason == "library_safe_pattern"
 
-    def test_parameterization_lowers_confidence(self):
+    def test_parameterization_hard_excluded(self):
         from warden.validation.domain.fp_exclusions import FPExclusionRegistry
         reg = FPExclusionRegistry()
         result = reg.check(
@@ -284,9 +284,8 @@ class TestFPExclusionRegistry:
             matched_line='    query = f"SELECT * FROM users WHERE id = {uid}"',
             context_lines=['    cursor.execute(query, (uid,))'],
         )
-        assert result.is_excluded is False
-        assert result.confidence_adjustment is not None
-        assert result.confidence_adjustment < 0.75
+        assert result.is_excluded is True
+        assert result.reason == "library_catalog_safe_sink"
 
     def test_safe_variable_name_lowers_confidence(self):
         from warden.validation.domain.fp_exclusions import FPExclusionRegistry
