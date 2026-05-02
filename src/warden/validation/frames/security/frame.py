@@ -854,9 +854,12 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
             "open-redirect",
             "csrf",
         }
-        taint_sink_lines = {
-            getattr(tp.sink, "line", 0) for tp in taint_paths if hasattr(tp, "sink")
-        }
+        taint_covered_lines = set()
+        for tp in taint_paths:
+            if hasattr(tp, "source") and getattr(tp.source, "line", None):
+                taint_covered_lines.add(tp.source.line)
+            if hasattr(tp, "sink") and getattr(tp.sink, "line", None):
+                taint_covered_lines.add(tp.sink.line)
         for finding in all_findings:
             if finding.detection_source != "pattern":
                 continue
@@ -866,7 +869,7 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
             if check_id not in _CROSSPASS_CATEGORIES:
                 continue
             line_no = finding.line
-            if taint_sink_lines and line_no and line_no not in taint_sink_lines:
+            if taint_covered_lines and line_no and line_no not in taint_covered_lines:
                 current = finding.pattern_confidence or 1.0
                 finding.pattern_confidence = min(current, 0.20)
                 finding.add_dimension("taint-cleared")
