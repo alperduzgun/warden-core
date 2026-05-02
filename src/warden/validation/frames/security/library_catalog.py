@@ -50,10 +50,6 @@ class LibraryCatalog:
             alias = entry.get("alias_for", "")
             if method and alias:
                 self._aliased_builtins[method] = alias
-                # Store suffix-only variant for regex-based checks
-                parts = method.split(".")
-                if len(parts) >= 2:
-                    self._aliased_builtins[parts[-1]] = alias
 
         for entry in data.get("orm_safe", []):
             module = entry.get("module", "")
@@ -113,9 +109,14 @@ class LibraryCatalog:
             return None
         if func_name in self._aliased_builtins:
             return self._aliased_builtins[func_name]
-        # Suffix match
+        # Suffix match ONLY for attribute calls (contains dot) — never match bare names
+        if "." not in func_name:
+            return None
         suffix = func_name.split(".")[-1]
-        return self._aliased_builtins.get(suffix)
+        for full_name, alias in self._aliased_builtins.items():
+            if full_name.endswith(f".{suffix}"):
+                return alias
+        return None
 
     def is_orm_safe(self, module: str, method: str) -> bool:
         """Return True when *module.method* is a known ORM safe method."""
