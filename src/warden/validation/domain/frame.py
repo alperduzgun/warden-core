@@ -156,6 +156,13 @@ class Finding:
     # (e.g. SQLInjectionCheck) based on surrounding code analysis.
     # None = check did not assign confidence (treated as 1.0 for backward compat).
     pattern_confidence: float | None = None
+    # Dimensions of context that were consulted when producing this finding.
+    context_dimensions_checked: list[str] = field(default_factory=list)
+
+    def add_dimension(self, dim: str) -> None:
+        """Record that a context dimension was checked."""
+        if dim not in self.context_dimensions_checked:
+            self.context_dimensions_checked.append(dim)
     # Actionable enrichment fields (#622)
     # root_cause: Short explanation of why this vulnerability exists in the code.
     root_cause: str | None = None

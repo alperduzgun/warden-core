@@ -841,9 +841,12 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
 
         # Post-aggregation: cross-pass join — taint suppresses regex findings
         # when no tainted source→sink path exists for the same line.
-        _REGEX_CHECK_IDS = {
+        # Empty taint_paths means taint ran but found nothing dangerous:
+        # every regex finding in covered categories should be suppressed.
+        _CROSSPASS_CATEGORIES = {
             "sql-injection",
             "xss",
+            "command-injection",
             "hardcoded-password",
             "sensitive-logging",
             "secrets",
@@ -851,24 +854,25 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
             "open-redirect",
             "csrf",
         }
-        if taint_paths:
-            taint_sink_lines = {
-                getattr(tp.sink, "line", 0) for tp in taint_paths if hasattr(tp, "sink")
-            }
-            for finding in all_findings:
-                if finding.check_id not in _REGEX_CHECK_IDS:
-                    continue
-                loc = finding.location or ""
-                line_no = 0
-                if ":" in loc:
-                    try:
-                        line_no = int(loc.rsplit(":", 1)[-1])
-                    except ValueError:
-                        pass
-                if line_no and line_no not in taint_sink_lines:
-                    current = finding.pattern_confidence or 1.0
-                    finding.pattern_confidence = min(current, 0.20)
-                    finding.add_dimension("taint-cleared")
+        taint_sink_lines = {
+            getattr(tp.sink, "line", 0) for tp in taint_paths if hasattr(tp, "sink")
+        }
+        for finding in all_findings:
+            if finding.detection_source != "pattern":
+                continue
+            # Derive check_id from finding.id format: frame_id-check_id-index
+            parts = finding.id.split("-")
+            check_id = "-".join(parts[1:-1]) if len(parts) > 2 else ""
+            if check_id not in _CROSSPASS_CATEGORIES:
+                continue
+            line_no = finding.line
+            if line_no and line_no not in taint_sink_lines:
+                current = finding.pattern_confidence or 1.0
+                finding.pattern_confidence = min(current, 0.20)
+                finding.add_dimension("taint-cleared")
+
+        # Drop findings whose confidence fell below the reporting threshold
+        all_findings = [f for f in all_findings if (f.pattern_confidence or 1.0) >= 0.30]
 
         # Post-aggregation: enrich findings with taint paths (Source-to-Sink tracking)
         if taint_paths:
@@ -1369,12 +1373,21 @@ class SecurityFrame(ValidationFrame, BatchExecutable, TaintAware, CodeGraphAware
                 check_id = check_finding.check_id
                 detection_source: str | None = _CHECK_SOURCE_MAP.get(check_id, "llm")
 
+                # Parse line number from location "file.py:42" or "file.py:42:3"
+                line_no = 0
+                if check_finding.location and ":" in check_finding.location:
+                    try:
+                        line_no = int(check_finding.location.rsplit(":", 1)[-1])
+                    except ValueError:
+                        pass
+
                 # Convert CheckFinding to Frame-level Finding
                 finding = Finding(
                     id=f"{self.frame_id}-{check_finding.check_id}-{len(findings)}",
                     severity=check_finding.severity.value,
                     message=f"[{check_finding.check_name}] {check_finding.message}",
                     location=check_finding.location,
+                    line=line_no,
                     detail=check_finding.suggestion,
                     code=check_finding.code_snippet,
                     is_blocker=check_finding.is_blocker,
