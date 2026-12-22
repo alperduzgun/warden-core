@@ -1,0 +1,750 @@
+{
+  "unreferenced_function:hash_password:verify/corpus/python_weak_crypto.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:verify_signature:verify/corpus/python_weak_crypto.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:quick_hash:verify/corpus/python_weak_crypto.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:Config:verify/corpus/python_secrets.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:connect_db:verify/corpus/python_secrets.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:process_cached:verify/corpus/python_deserialization.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:Calculator:verify/corpus/clean_python.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:add:verify/corpus/clean_python.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:multiply:verify/corpus/clean_python.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:divide:verify/corpus/clean_python.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:setNestedProperty:verify/corpus/js_prototype_pollution.js": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:updateDOM:verify/corpus/js_xss.js": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:verify/verify.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:JavaParserProvider:extensions/warden-ast-java/src/warden_ast_java/provider.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:BenchmarkReporter:src/warden/benchmark/reporter.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:BenchmarkCollector:src/warden/benchmark/collector.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:to_dict:src/warden/benchmark/collector.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:on_event:src/warden/benchmark/collector.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:finalize:src/warden/benchmark/collector.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_classification_system_prompt:src/warden/classification/application/classification_prompts.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:format_classification_user_prompt:src/warden/classification/application/classification_prompts.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:LLMClassificationPhase:src/warden/classification/application/llm_classification_phase.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:format_user_prompt:src/warden/classification/application/llm_classification_phase.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:parse_llm_response:src/warden/classification/application/llm_classification_phase.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/classification/application/heuristic_classifier.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:HeuristicClassifier:src/warden/classification/application/heuristic_classifier.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:CodeFileInput:src/warden/pipeline/validators/input_validator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FrameExecutionInput:src/warden/pipeline/validators/input_validator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PipelineInput:src/warden/pipeline/validators/input_validator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:CleaningExecutor:src/warden/pipeline/application/executors/cleaning_executor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PreAnalysisExecutor:src/warden/pipeline/application/executors/pre_analysis_executor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ClassificationExecutor:src/warden/pipeline/application/executors/classification_executor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:AnalysisExecutor:src/warden/pipeline/application/executors/analysis_executor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:BasePhaseExecutor:src/warden/pipeline/application/executors/base_phase_executor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ClassificationCache:src/warden/pipeline/application/executors/classification_cache.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:put:src/warden/pipeline/application/executors/classification_cache.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:invalidate_all:src/warden/pipeline/application/executors/classification_cache.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FortificationExecutor:src/warden/pipeline/application/executors/fortification_executor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:EnhancedPipelineOrchestrator:src/warden/pipeline/application/enhanced_orchestrator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:_extract_line_number:src/warden/pipeline/application/enhanced_orchestrator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:_extract_file_path:src/warden/pipeline/application/enhanced_orchestrator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_discovery_result:src/warden/pipeline/application/enhanced_orchestrator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_build_context:src/warden/pipeline/application/enhanced_orchestrator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/pipeline/application/orchestrator/findings_cache.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FrameMatcher:src/warden/pipeline/application/orchestrator/frame_matcher.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_frames_to_execute:src/warden/pipeline/application/orchestrator/frame_matcher.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:RuleExecutor:src/warden/pipeline/application/orchestrator/rule_executor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PhaseOrchestrator:src/warden/pipeline/application/orchestrator/orchestrator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:_populate_project_intelligence:src/warden/pipeline/application/orchestrator/orchestrator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FindingsPostProcessor:src/warden/pipeline/application/orchestrator/findings_post_processor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:apply_baseline:src/warden/pipeline/application/orchestrator/findings_post_processor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:ensure_state_consistency:src/warden/pipeline/application/orchestrator/findings_post_processor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:filter_by_diff_lines:src/warden/pipeline/application/orchestrator/findings_post_processor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FrameRunner:src/warden/pipeline/application/orchestrator/frame_runner.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/pipeline/application/orchestrator/partial_results_writer.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/pipeline/domain/lru_cache.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PipelineStatus:src/warden/pipeline/domain/enums.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ExecutionStrategy:src/warden/pipeline/domain/enums.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FrameChain:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ValidationPipeline:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PipelineResult:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PipelineRun:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_tpm_limit:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_rpm_limit:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:start:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:complete:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:fail:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:cancel:src/warden/pipeline/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/pipeline/domain/intelligence.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ProjectIntelligence:src/warden/pipeline/domain/intelligence.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:to_json:src/warden/pipeline/domain/intelligence.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PipelineContext:src/warden/pipeline/domain/pipeline_context.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:assert_phase_complete:src/warden/pipeline/domain/pipeline_context.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:add_phase_result:src/warden/pipeline/domain/pipeline_context.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:add_llm_interaction:src/warden/pipeline/domain/pipeline_context.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:add_suppressed_finding:src/warden/pipeline/domain/pipeline_context.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_context_for_phase:src/warden/pipeline/domain/pipeline_context.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_llm_context_prompt:src/warden/pipeline/domain/pipeline_context.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/pipeline/domain/phase_checklist.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PackageJsonParser:src/warden/build_context/parsers/package_json_parser.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:parse:src/warden/build_context/parsers/package_json_parser.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:RequirementsParser:src/warden/build_context/parsers/requirements_parser.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:parse:src/warden/build_context/parsers/requirements_parser.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PyprojectParser:src/warden/build_context/parsers/pyproject_parser.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:parse:src/warden/build_context/parsers/pyproject_parser.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_build_context_sync:src/warden/build_context/context_provider.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_global_metrics_collector:src/warden/llm/metrics.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:record_request:src/warden/llm/metrics.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:concurrency_limit:src/warden/llm/global_rate_limiter.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_limiter:src/warden/llm/global_rate_limiter.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ProviderRegistry:src/warden/llm/registry.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:OrchestratedLlmClient:src/warden/llm/providers/orchestrated.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/llm/providers/codex.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:OfflineClient:src/warden/llm/providers/offline.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/llm/providers/openai.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_usage:src/warden/llm/providers/openai.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:annotations:src/warden/llm/providers/anthropic.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_read_timeout:src/warden/llm/providers/ollama.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_safe_num_predict:src/warden/llm/providers/ollama.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ILlmClient:src/warden/llm/providers/base.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:verify_signature:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:create_token:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:is_admin:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:verify_password:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:render_greeting:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:generate_upload_path:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:generate_reset_token:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:sanitize_html:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:validate_email:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:validate_url:verify/demo-test/auth.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:login:verify/demo-test/main.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:get_secret:verify/demo-test/main.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:to_dict:src/warden/validation/domain/frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:check:src/warden/validation/domain/fp_exclusions.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:CheckRegistry:src/warden/validation/domain/check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:_get_suppression_matcher:src/warden/validation/domain/check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:register:src/warden/validation/domain/check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:unregister:src/warden/validation/domain/check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:to_panel_string:src/warden/validation/domain/enums.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:SQLInjectionCheck:src/warden/validation/frames/security/_internal/sql_injection_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:HardcodedPasswordCheck:src/warden/validation/frames/security/_internal/hardcoded_password_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:SecretsCheck:src/warden/validation/frames/security/_internal/secrets_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:OrphanDetectorFactory:src/warden/validation/frames/orphan/orphan_detector.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:AntiPatternFrame:src/warden/validation/frames/antipattern/antipattern_frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:detect:src/warden/validation/frames/antipattern/detectors/base.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PythonASTProvider:src/warden/ast/providers/python_ast_provider.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:supports_language:src/warden/ast/providers/python_ast_provider.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:extract_dependencies:src/warden/ast/providers/python_ast_provider.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:urllib.parse:src/warden/llm/config.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:create_default_config:src/warden/llm/config.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:load_llm_config:src/warden/llm/config.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:MemoryManager:src/warden/memory/application/memory_manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:store_service_abstraction:src/warden/memory/application/memory_manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:update_file_state:src/warden/memory/application/memory_manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_llm_cache:src/warden/memory/application/memory_manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:update_project_purpose:src/warden/memory/application/memory_manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:update_environment_hash:src/warden/memory/application/memory_manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:update_module_map:src/warden/memory/application/memory_manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:update_security_posture:src/warden/memory/application/memory_manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:suppress_learned_false_positives:src/warden/pipeline/application/orchestrator/findings_post_processor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:apply_git_risk_weighting:src/warden/pipeline/application/orchestrator/findings_post_processor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FindingVerificationService:src/warden/analysis/services/finding_verifier.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:SecurityFrame:src/warden/validation/frames/security/frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_taint_paths:src/warden/validation/frames/security/frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_code_graph:src/warden/validation/frames/security/frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:register_check:src/warden/validation/frames/security/frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:XSSCheck:src/warden/validation/frames/security/_internal/xss_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PathTraversalCheck:src/warden/validation/frames/security/_internal/path_traversal_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:WeakCryptoCheck:src/warden/validation/frames/security/_internal/crypto_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_taint_paths:src/warden/validation/frames/resilience/resilience_frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:TimeoutCheck:src/warden/validation/frames/resilience/_internal/timeout_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ErrorHandlingCheck:src/warden/validation/frames/resilience/_internal/error_handling_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:CircuitBreakerCheck:src/warden/validation/frames/resilience/_internal/circuit_breaker_check.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:CorpusRunner:src/warden/validation/corpus/runner.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:CustomRuleViolation:src/warden/rules/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ProjectRuleConfig:src/warden/rules/domain/models.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FrameExecutor:src/warden/pipeline/application/orchestrator/frame_executor.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:put_findings:src/warden/pipeline/application/orchestrator/findings_cache.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:flush:src/warden/pipeline/application/orchestrator/findings_cache.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:STDIOTransport:src/warden/mcp/infrastructure/stdio_transport.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:OrphanFrame:src/warden/validation/frames/orphan/orphan_frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_project_context:src/warden/validation/frames/orphan/orphan_frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_lsp_context:src/warden/validation/frames/orphan/orphan_frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_sibling_files:src/warden/validation/frames/orphan/orphan_frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:TreeSitterOrphanDetector:src/warden/validation/frames/orphan/orphan_detector.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:detect_all:src/warden/validation/frames/orphan/orphan_detector.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:format_metrics_table:src/warden/validation/corpus/runner.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:CustomRuleValidator:src/warden/rules/application/rule_validator.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:is_available:src/warden/lsp/manager.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:StructuredPrompt:src/warden/llm/types.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:LlmRequest:src/warden/llm/types.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:AnalysisResult:src/warden/llm/types.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:ClassificationResult:src/warden/llm/types.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:configure_from_llm_config:src/warden/llm/global_rate_limiter.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:create_client:src/warden/llm/factory.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:hashlib:src/warden/cli_bridge/handlers/pipeline_handler.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:PipelineHandler:src/warden/cli_bridge/handlers/pipeline_handler.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:WardenBridge:src/warden/cli_bridge/bridge.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:scan_command:src/warden/cli/commands/scan.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:load:src/warden/analysis/services/prompt_loader.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:has_override:src/warden/analysis/services/prompt_loader.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:invalidate_cache:src/warden/analysis/services/prompt_loader.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:FrameMetadata:src/warden/validation/infrastructure/frame_metadata.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:to_dict:src/warden/validation/infrastructure/frame_metadata.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_class:StaleSyncFrame:src/warden/validation/frames/stale_sync/stale_sync_frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unreferenced_function:set_data_dependency_graph:src/warden/validation/frames/stale_sync/stale_sync_frame.py": [
+    false,
+    "Marked as false positive by LLM batch filter"
+  ],
+  "unused_import:sqlite3:freemcp_tp_control.py": [
+    false,
+    "LLM batch error: Smart tier failed: CLI error (exit 1): "
+  ]
+}

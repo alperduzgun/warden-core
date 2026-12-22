@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "bridge": {
+      "command": "/Users/alperduzgun/Development/jerico/packages/mcp-server/dist/index.cjs",
+      "args": [],
+      "env": {
+        "BRIDGE_SERVER_URL": "http://localhost:3100",
+        "BRIDGE_TOKEN": "brg_527c63edc1f74cc7ad139eb49c28e6df",
+        "BRIDGE_WORKSPACE_ID": "d977c4ce-415c-4a42-a018-3d8fcba79f92",
+        "BRIDGE_PROJECT_ID": "0e29cb40-04d8-4006-8567-1a45bf6beb67",
+        "HTTP_MODE": "false"
+      }
+    }
+  }
+}

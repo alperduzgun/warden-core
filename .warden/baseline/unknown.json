@@ -2,242 +2,31 @@
   "module": "unknown",
   "findings": [
     {
-      "id": "architecturalconsistency-init_py_presence-5627-0",
-      "severity": "medium",
-      "message": "Package directory missing __init__.py",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus",
-      "detail": "**Rule:** init_py_presence\n\n**Expected:** __init__.py present\n\n**Actual:** __init__.py missing\n\n",
-      "code": null,
-      "line": 0,
-      "column": 0,
-      "isBlocker": false,
-      "remediation": null,
-      "fingerprint": "8fcf16788e7f3ba7d20ba8a716f852adecc4848cd782c7e10d3f4b4e9e0017de"
-    },
-    {
-      "id": "stress-no_pagination-19",
-      "severity": "medium",
-      "message": "Query fetching all records - missing pagination",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:19",
-      "detail": "Add limit/offset or cursor-based pagination for large datasets",
-      "code": "cursor.execute(f\"SELECT * FROM users WHERE name = '{name}'\")",
-      "line": 0,
-      "column": 0,
-      "isBlocker": false,
-      "remediation": null,
-      "fingerprint": "ed4a3bdea1285df545e0828cc77270212a92fb40840764ca093511bfa9551aef"
-    },
-    {
-      "id": "stress-no_pagination-28",
-      "severity": "medium",
-      "message": "Query fetching all records - missing pagination",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:28",
-      "detail": "Add limit/offset or cursor-based pagination for large datasets",
-      "code": "cursor.execute(\"SELECT * FROM items WHERE title LIKE '%\" + query + \"%'\")",
-      "line": 0,
-      "column": 0,
-      "isBlocker": false,
-      "remediation": null,
-      "fingerprint": "3f01c571529c5efd08380429cbffb1edaf6d264ed8bd2b4019ab2ae9ba7abeae"
-    },
-    {
-      "id": "WARDEN-TIMEOUT",
-      "severity": "medium",
-      "message": "File processing timed out after 15s (size: 0.6 KB). Consider splitting this file or increasing the timeout.",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:1",
-      "detail": null,
-      "code": null,
-      "line": 0,
-      "column": 0,
-      "isBlocker": false,
-      "remediation": null,
-      "fingerprint": "ac13b7b13b0e86cd4f7373161de1abe998c2a78c76aec17078c73693088dff67"
-    },
-    {
-      "id": "security-taint-analysis-0",
+      "id": "fuzz-taint-fuzz-user_input-cursor.execute",
       "severity": "high",
-      "message": "[Taint Analysis] Unsanitized data flow: request.args.get (line 16) -> cursor.execute [SQL-value] (line 19)",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:19",
-      "detail": "Sanitize the tainted value before passing to cursor.execute.",
+      "message": "Taint source at line 9 flows to cursor.execute \u2014 high-priority fuzz target",
+      "location": "/Users/alperduzgun/Development/Personal/warden-core/freemcp_tp_control.py:9",
+      "detail": "Unsanitized data from user_input reaches cursor.execute [SQL-value]. Fuzz this input path with boundary values, null, and special characters.",
       "code": null,
       "line": 0,
       "column": 0,
-      "isBlocker": true,
-      "remediation": null,
-      "machineContext": {
-        "vulnerability_class": "taint-analysis",
-        "source": "request.args.get (line 16)",
-        "sink": "cursor.execute (line 19)",
-        "sink_type": "SQL-value",
-        "data_flow_path": [
-          "request.args.get",
-          "cursor.execute"
-        ]
-      },
-      "detectionSource": "taint",
-      "fingerprint": "fe760b60ad9e6af15dd82c056a4a22a53934328aea8259aad81d1fc74db92747"
-    },
-    {
-      "id": "security-taint-analysis-1",
-      "severity": "high",
-      "message": "[Taint Analysis] Unsanitized data flow: request.args.get (line 25) -> cursor.execute [SQL-value] (line 28)",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:28",
-      "detail": "Sanitize the tainted value before passing to cursor.execute.",
-      "code": null,
-      "line": 0,
-      "column": 0,
-      "isBlocker": true,
-      "remediation": null,
-      "machineContext": {
-        "vulnerability_class": "taint-analysis",
-        "source": "request.args.get (line 25)",
-        "sink": "cursor.execute (line 28)",
-        "sink_type": "SQL-value",
-        "data_flow_path": [
-          "request.args.get",
-          "cursor.execute"
-        ]
-      },
-      "detectionSource": "taint",
-      "fingerprint": "8fc5a359a2480281136192b5ffd3815e1b1d851a31a4740534be2c84a1fcb175"
-    },
-    {
-      "id": "property-division_no_zero_check-14",
-      "severity": "medium",
-      "message": "Division operation without zero check",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:14",
-      "detail": "Check divisor is not zero before division",
-      "code": "@app.route(\"/users\")",
-      "line": 0,
-      "column": 0,
       "isBlocker": false,
       "remediation": null,
-      "fingerprint": "3e73f87223ace8e94ab29a332b1a008cb3a8ebf03dfe58cdc8a954c9477eaf63"
-    },
-    {
-      "id": "property-division_no_zero_check-23",
-      "severity": "medium",
-      "message": "Division operation without zero check",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:23",
-      "detail": "Check divisor is not zero before division",
-      "code": "@app.route(\"/items\")",
-      "line": 0,
-      "column": 0,
-      "isBlocker": false,
-      "remediation": null,
-      "fingerprint": "e1b7a933add53568123bc5c3f75fb0accdeb2d9f65469fc215276f8395dc4e92"
-    },
-    {
-      "id": "property-llm-batch-0-14",
-      "severity": "critical",
-      "message": "SQL injection via f-string",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:14",
-      "detail": "The use of f-strings to construct SQL queries allows an attacker to inject malicious SQL code by manipulating the 'name' parameter in the search_users function.",
-      "code": "cursor.execute(f\"SELECT * FROM users WHERE name = '{name}'\")",
-      "line": 0,
-      "column": 0,
-      "isBlocker": false,
-      "remediation": null,
-      "fingerprint": "3f04ab96eb94f55b98ef3d10ee879ca0aa634e7f7daf332e43f8bb4198e83688"
-    },
-    {
-      "id": "property-llm-batch-0-20",
-      "severity": "critical",
-      "message": "SQL injection via string concatenation",
-      "location": "/Users/alperduzgun/Development/Personal/warden-core/verify/corpus/python_sqli.py:20",
-      "detail": "The use of string concatenation to construct SQL queries allows an attacker to inject malicious SQL code by manipulating the 'q' parameter in the search_items function.",
-      "code": "cursor.execute(\"SELECT * FROM items WHERE title LIKE '%\" + query + \"'%\")",
-      "line": 0,
-      "column": 0,
-      "isBlocker": false,
-      "remediation": null,
-      "fingerprint": "c601e1f2a6ff5de2255276d4b35209e1a713971b5e2082c56b1f871ac6c22d91"
+      "fingerprint": "3e18a104669a1a1edc22cea84b6e2d78e08a16871006478e72b07cc96f9ecbe6"
     }
   ],
   "debt_items": [
     {
-      "fingerprint": "ed4a3bdea1285df545e0828cc77270212a92fb40840764ca093511bfa9551aef",
-      "first_seen": "2026-03-16T11:47:20.586086+00:00",
-      "rule_id": "stress-no_pagination-19",
+      "fingerprint": "3e18a104669a1a1edc22cea84b6e2d78e08a16871006478e72b07cc96f9ecbe6",
+      "first_seen": "2026-05-02T10:31:36.695993+00:00",
+      "rule_id": "fuzz-taint-fuzz-user_input-cursor.execute",
       "file_path": null,
-      "message": "Query fetching all records - missing pagination",
-      "severity": "medium"
-    },
-    {
-      "fingerprint": "3f01c571529c5efd08380429cbffb1edaf6d264ed8bd2b4019ab2ae9ba7abeae",
-      "first_seen": "2026-03-16T11:47:20.586086+00:00",
-      "rule_id": "stress-no_pagination-28",
-      "file_path": null,
-      "message": "Query fetching all records - missing pagination",
-      "severity": "medium"
-    },
-    {
-      "fingerprint": "ac13b7b13b0e86cd4f7373161de1abe998c2a78c76aec17078c73693088dff67",
-      "first_seen": "2026-03-16T11:47:20.586086+00:00",
-      "rule_id": "WARDEN-TIMEOUT",
-      "file_path": null,
-      "message": "File processing timed out after 15s (size: 0.6 KB). Consider splitting this file or increasing the timeout.",
-      "severity": "medium"
-    },
-    {
-      "fingerprint": "fe760b60ad9e6af15dd82c056a4a22a53934328aea8259aad81d1fc74db92747",
-      "first_seen": "2026-03-16T11:47:20.586086+00:00",
-      "rule_id": "security-taint-analysis-0",
-      "file_path": null,
-      "message": "[Taint Analysis] Unsanitized data flow: request.args.get (line 16) -> cursor.execute [SQL-value] (line 19)",
+      "message": "Taint source at line 9 flows to cursor.execute \u2014 high-priority fuzz target",
       "severity": "high"
-    },
-    {
-      "fingerprint": "8fc5a359a2480281136192b5ffd3815e1b1d851a31a4740534be2c84a1fcb175",
-      "first_seen": "2026-03-16T11:47:20.586086+00:00",
-      "rule_id": "security-taint-analysis-1",
-      "file_path": null,
-      "message": "[Taint Analysis] Unsanitized data flow: request.args.get (line 25) -> cursor.execute [SQL-value] (line 28)",
-      "severity": "high"
-    },
-    {
-      "fingerprint": "3e73f87223ace8e94ab29a332b1a008cb3a8ebf03dfe58cdc8a954c9477eaf63",
-      "first_seen": "2026-03-16T11:47:20.586086+00:00",
-      "rule_id": "property-division_no_zero_check-14",
-      "file_path": null,
-      "message": "Division operation without zero check",
-      "severity": "medium"
-    },
-    {
-      "fingerprint": "e1b7a933add53568123bc5c3f75fb0accdeb2d9f65469fc215276f8395dc4e92",
-      "first_seen": "2026-03-16T11:47:20.586086+00:00",
-      "rule_id": "property-division_no_zero_check-23",
-      "file_path": null,
-      "message": "Division operation without zero check",
-      "severity": "medium"
-    },
-    {
-      "fingerprint": "8fcf16788e7f3ba7d20ba8a716f852adecc4848cd782c7e10d3f4b4e9e0017de",
-      "first_seen": "2026-03-16T11:50:38.672839+00:00",
-      "rule_id": "architecturalconsistency-init_py_presence-5627-0",
-      "file_path": null,
-      "message": "Package directory missing __init__.py",
-      "severity": "medium"
-    },
-    {
-      "fingerprint": "3f04ab96eb94f55b98ef3d10ee879ca0aa634e7f7daf332e43f8bb4198e83688",
-      "first_seen": "2026-03-16T11:50:38.672839+00:00",
-      "rule_id": "property-llm-batch-0-14",
-      "file_path": null,
-      "message": "SQL injection via f-string",
-      "severity": "critical"
-    },
-    {
-      "fingerprint": "c601e1f2a6ff5de2255276d4b35209e1a713971b5e2082c56b1f871ac6c22d91",
-      "first_seen": "2026-03-16T11:50:38.672839+00:00",
-      "rule_id": "property-llm-batch-0-20",
-      "file_path": null,
-      "message": "SQL injection via string concatenation",
-      "severity": "critical"
     }
   ],
   "created_at": "2026-02-23T10:54:25.434085+00:00",
-  "updated_at": "2026-03-16T11:50:38.672909+00:00",
-  "debt_count": 10,
+  "updated_at": "2026-05-02T10:31:36.696044+00:00",
+  "debt_count": 1,
   "oldest_debt_age_days": 0
 }

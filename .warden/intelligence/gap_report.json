@@ -1,14 +1,9 @@
 {
   "orphanFiles": [],
   "orphanSymbols": [
-    "verify/corpus/python_sqli.py::get_db",
-    "verify/corpus/python_sqli.py::search_users",
-    "verify/corpus/python_sqli.py::search_items"
+    "freemcp_tp_control.py::get_user"
   ],
-  "brokenImports": [
-    "flask.Flask",
-    "flask.request"
-  ],
+  "brokenImports": [],
   "circularDeps": [],
   "unreachableFromEntry": [],
   "missingMixinImpl": [],
@@ -20,5 +15,5 @@
   "typeCheckingOnly": [],
   "unparseableFiles": [],
   "testOnlyConsumers": {},
-  "generated_at": "2026-03-16T11:46:57.159401+00:00"
+  "generated_at": "2026-05-02T10:31:07.869822+00:00"
 }

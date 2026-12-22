@@ -1,70 +1,26 @@
 {
   "schemaVersion": "1.0.0",
   "nodes": {
-    "verify/corpus/python_sqli.py::get_db": {
-      "fqn": "verify/corpus/python_sqli.py::get_db",
-      "name": "get_db",
+    "freemcp_tp_control.py::get_user": {
+      "fqn": "freemcp_tp_control.py::get_user",
+      "name": "get_user",
       "kind": "function",
-      "filePath": "verify/corpus/python_sqli.py",
-      "line": 10,
-      "module": "verify.corpus.python_sqli",
+      "filePath": "freemcp_tp_control.py",
+      "line": 7,
+      "module": "freemcp_tp_control",
       "isTest": false,
       "bases": [],
       "metadata": {}
-    },
-    "verify/corpus/python_sqli.py::search_users": {
-      "fqn": "verify/corpus/python_sqli.py::search_users",
-      "name": "search_users",
-      "kind": "function",
-      "filePath": "verify/corpus/python_sqli.py",
-      "line": 15,
-      "module": "verify.corpus.python_sqli",
-      "isTest": false,
-      "bases": [],
-      "metadata": {
-        "decorators": [
-          "<ast.Call object at 0x11c8abe90>"
-        ]
-      }
-    },
-    "verify/corpus/python_sqli.py::search_items": {
-      "fqn": "verify/corpus/python_sqli.py::search_items",
-      "name": "search_items",
-      "kind": "function",
-      "filePath": "verify/corpus/python_sqli.py",
-      "line": 24,
-      "module": "verify.corpus.python_sqli",
-      "isTest": false,
-      "bases": [],
-      "metadata": {
-        "decorators": [
-          "<ast.Call object at 0x11c9c8190>"
-        ]
-      }
     }
   },
   "edges": [
     {
-      "source": "verify/corpus/python_sqli.py",
+      "source": "freemcp_tp_control.py",
       "target": "sqlite3",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "verify/corpus/python_sqli.py",
-      "target": "flask.Flask",
-      "relation": "imports",
-      "runtime": true,
-      "metadata": {}
-    },
-    {
-      "source": "verify/corpus/python_sqli.py",
-      "target": "flask.request",
       "relation": "imports",
       "runtime": true,
       "metadata": {}
     }
   ],
-  "generated_at": "2026-03-16T11:46:57.159032+00:00"
+  "generated_at": "2026-05-02T10:31:07.869580+00:00"
 }

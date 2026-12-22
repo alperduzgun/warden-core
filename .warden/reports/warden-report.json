@@ -1,0 +1,288 @@
+{
+    "pipelineId": "2e6c7895-8711-4594-b0e0-64c674153f57",
+    "pipelineName": "Validation Pipeline",
+    "status": 3,
+    "duration": 30.996171,
+    "totalFrames": 9,
+    "framesPassed": 6,
+    "framesFailed": 1,
+    "framesSkipped": 0,
+    "totalFindings": 1,
+    "criticalFindings": 0,
+    "highFindings": 1,
+    "mediumFindings": 0,
+    "lowFindings": 0,
+    "manualReviewFindings": 0,
+    "findings": [
+        {
+            "id": "fuzz-taint-fuzz-user_input-cursor.execute",
+            "severity": "high",
+            "message": "Taint source at line 9 flows to cursor.execute \u2014 high-priority fuzz target",
+            "location": "freemcp_tp_control.py:9",
+            "detail": "Unsanitized data from user_input reaches cursor.execute [SQL-value]. Fuzz this input path with boundary values, null, and special characters.",
+            "code": null,
+            "line": 0,
+            "column": 0,
+            "isBlocker": false,
+            "remediation": null
+        }
+    ],
+    "frameResults": [
+        {
+            "frameId": "security",
+            "frameName": "Security Analysis",
+            "status": "failed",
+            "duration": 0.000764083000831306,
+            "issuesFound": 1,
+            "isBlocker": true,
+            "findings": [],
+            "metadata": {
+                "files_scanned": 1,
+                "execution_errors": 0,
+                "coverage": 0.0,
+                "findings_found": 2,
+                "findings_fixed": 0,
+                "trend": 0,
+                "supports_verification": true
+            },
+            "is_degraded": false
+        },
+        {
+            "frameId": "spec",
+            "frameName": "API Contract Spec",
+            "status": "skipped",
+            "duration": 0.0,
+            "issuesFound": 0,
+            "isBlocker": false,
+            "findings": [],
+            "metadata": {
+                "skip_reason": "Required config 'platforms' is not set",
+                "dependency_type": "config",
+                "missing_dependency": "platforms",
+                "help": "Add 'platforms' to .warden/config.yaml"
+            },
+            "is_degraded": false
+        },
+        {
+            "frameId": "antipattern",
+            "frameName": "Anti-Pattern Detection",
+            "status": "passed",
+            "duration": 0.0401767089497298,
+            "issuesFound": 0,
+            "isBlocker": false,
+            "findings": [],
+            "metadata": {
+                "files_scanned": 0,
+                "execution_errors": 0,
+                "coverage": 100.0,
+                "findings_found": 0,
+                "findings_fixed": 0,
+                "trend": 0,
+                "supports_verification": true
+            },
+            "is_degraded": false
+        },
+        {
+            "frameId": "architecture",
+            "frameName": "Architecture Analysis",
+            "status": "passed",
+            "duration": 0.0023084579734131694,
+            "issuesFound": 0,
+            "isBlocker": false,
+            "findings": [],
+            "metadata": {
+                "files_scanned": 0,
+                "execution_errors": 0,
+                "coverage": 100.0,
+                "findings_found": 0,
+                "findings_fixed": 0,
+                "trend": 0,
+                "supports_verification": false
+            },
+            "is_degraded": false
+        },
+        {
+            "frameId": "resilience",
+            "frameName": "Chaos Engineering Analysis",
+            "status": "passed",
+            "duration": 0.0010737499687820673,
+            "issuesFound": 0,
+            "isBlocker": false,
+            "findings": [],
+            "metadata": {
+                "files_scanned": 0,
+                "execution_errors": 0,
+                "coverage": 100.0,
+                "findings_found": 0,
+                "findings_fixed": 0,
+                "trend": 0,
+                "supports_verification": true
+            },
+            "is_degraded": false
+        },
+        {
+            "frameId": "orphan",
+            "frameName": "Orphan Code Analysis",
+            "status": "passed",
+            "duration": 0.0005550000350922346,
+            "issuesFound": 0,
+            "isBlocker": false,
+            "findings": [],
+            "metadata": {
+                "files_scanned": 0,
+                "execution_errors": 0,
+                "coverage": 100.0,
+                "findings_found": 0,
+                "findings_fixed": 0,
+                "trend": 0,
+                "supports_verification": false
+            },
+            "is_degraded": false
+        },
+        {
+            "frameId": "config",
+            "frameName": "Config Validation",
+            "status": "passed",
+            "duration": 0.010530416970141232,
+            "issuesFound": 0,
+            "isBlocker": false,
+            "findings": [],
+            "metadata": {
+                "files_scanned": 0,
+                "execution_errors": 0,
+                "coverage": 100.0,
+                "findings_found": 0,
+                "findings_fixed": 0,
+                "trend": 0,
+                "supports_verification": true
+            },
+            "is_degraded": false
+        },
+        {
+            "frameId": "fuzz",
+            "frameName": "Fuzz Testing",
+            "status": "warning",
+            "duration": 1.3817604170180857,
+            "issuesFound": 1,
+            "isBlocker": false,
+            "findings": [
+                {
+                    "id": "fuzz-taint-fuzz-user_input-cursor.execute",
+                    "severity": "high",
+                    "message": "Taint source at line 9 flows to cursor.execute \u2014 high-priority fuzz target",
+                    "location": "freemcp_tp_control.py:9",
+                    "detail": "Unsanitized data from user_input reaches cursor.execute [SQL-value]. Fuzz this input path with boundary values, null, and special characters.",
+                    "code": null,
+                    "line": 0,
+                    "column": 0,
+                    "isBlocker": false,
+                    "remediation": null
+                }
+            ],
+            "metadata": {
+                "files_scanned": 1,
+                "execution_errors": 0,
+                "coverage": 0.0,
+                "findings_found": 1,
+                "findings_fixed": 0,
+                "trend": 0,
+                "supports_verification": true
+            },
+            "is_degraded": false
+        },
+        {
+            "frameId": "property",
+            "frameName": "Property Testing",
+            "status": "passed",
+            "duration": 2.5556819170014933,
+            "issuesFound": 0,
+            "isBlocker": false,
+            "findings": [],
+            "metadata": {
+                "files_scanned": 1,
+                "execution_errors": 0,
+                "coverage": 100.0,
+                "findings_found": 0,
+                "findings_fixed": 0,
+                "trend": 0,
+                "supports_verification": false
+            },
+            "is_degraded": false
+        }
+    ],
+    "executedAt": "2026-05-02T10:31:36.668033Z",
+    "metadata": {
+        "strategy": "parallel",
+        "fail_fast": false,
+        "scan_id": "760a7153",
+        "advisories": [],
+        "frame_executions": []
+    },
+    "artifacts": [],
+    "qualityScore": 8.7,
+    "baselineSuppressedCount": 1,
+    "baselineSuppressedFindings": [
+        {
+            "id": "security-taint-analysis-1",
+            "file_path": "",
+            "message": "[Taint Analysis] Unsanitized data flow: user_input (line 9) -> cursor.execute [SQL-value] (line 11)",
+            "location": "freemcp_tp_control.py:11",
+            "severity": "high"
+        }
+    ],
+    "totalFindingsPreBaseline": 2,
+    "blockerViolations": 0,
+    "totalTokens": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "blocker_violations": 0,
+    "llmFindingCount": 0,
+    "deterministicFindingCount": 0,
+    "unattributedFindingCount": 1,
+    "llmUsage": {
+        "totalTokens": 0,
+        "promptTokens": 0,
+        "completionTokens": 0
+    },
+    "llmMetrics": {
+        "totalRequests": 10,
+        "totalTime": "12.6s",
+        "smartTier": {
+            "providers": [
+                "qwen_cli"
+            ],
+            "provider": "qwen_cli",
+            "model": "qwen-code-default",
+            "requests": 10,
+            "percentage": 100.0,
+            "successRate": 0.0,
+            "timeouts": 0,
+            "avgResponseTime": "N/A",
+            "totalTime": "12.6s",
+            "timePercentage": 100.0
+        }
+    },
+    "total_frames": 9,
+    "frames_passed": 6,
+    "frames_failed": 1,
+    "frames_skipped": 0,
+    "total_findings": 1,
+    "critical_findings": 0,
+    "high_findings": 1,
+    "medium_findings": 0,
+    "low_findings": 0,
+    "manual_review_findings": 0,
+    "quality_score": 8.7,
+    "baseline_suppressed_count": 1,
+    "baseline_suppressed_findings": [
+        {
+            "id": "security-taint-analysis-1",
+            "file_path": "",
+            "message": "[Taint Analysis] Unsanitized data flow: user_input (line 9) -> cursor.execute [SQL-value] (line 11)",
+            "location": "freemcp_tp_control.py:11",
+            "severity": "high"
+        }
+    ],
+    "total_findings_pre_baseline": 2,
+    "context_summary": "Pipeline 2e6c7895-8711-4594-b0e0-64c674153f57 Summary:\nFile: ./freemcp_tp_control.py\nAI Requests: 0\nProject: api / fastapi\nQuality: 10.0 -> 8.7\nIssues Found: 1"
+}

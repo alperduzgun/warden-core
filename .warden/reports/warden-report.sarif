@@ -1,0 +1,224 @@
+{
+    "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+    "version": "2.1.0",
+    "runs": [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Warden",
+                    "semanticVersion": "2.6.0",
+                    "informationUri": "https://github.com/alperduzgun/warden-core",
+                    "rules": [
+                        {
+                            "id": "CONTRACT-DEAD-WRITE",
+                            "name": "DeadWrite",
+                            "shortDescription": {
+                                "text": "Dead data write: field written but never read"
+                            },
+                            "fullDescription": {
+                                "text": "A pipeline context field is written but never consumed by any subsequent phase. This indicates dead code or a missing data consumer."
+                            },
+                            "help": {
+                                "text": "Remove the write or add a consumer frame that reads this field."
+                            },
+                            "properties": {
+                                "tags": [
+                                    "contract",
+                                    "data-flow",
+                                    "dead-code"
+                                ],
+                                "precision": "high"
+                            },
+                            "helpUri": "https://github.com/alperduzgun/warden-core/docs/rules/contract"
+                        },
+                        {
+                            "id": "CONTRACT-MISSING-WRITE",
+                            "name": "MissingWrite",
+                            "shortDescription": {
+                                "text": "Missing data write: field read but never written"
+                            },
+                            "fullDescription": {
+                                "text": "A pipeline context field is consumed by a frame but never populated by any previous phase. This means the frame is operating on uninitialized/None data."
+                            },
+                            "help": {
+                                "text": "Add a phase that writes this field before it is consumed."
+                            },
+                            "properties": {
+                                "tags": [
+                                    "contract",
+                                    "data-flow",
+                                    "uninitialized"
+                                ],
+                                "precision": "high"
+                            },
+                            "helpUri": "https://github.com/alperduzgun/warden-core/docs/rules/contract"
+                        },
+                        {
+                            "id": "CONTRACT-NEVER-POPULATED",
+                            "name": "NeverPopulated",
+                            "shortDescription": {
+                                "text": "Optional field never populated"
+                            },
+                            "fullDescription": {
+                                "text": "A field declared as Optional in PipelineContext is never assigned a value. Downstream consumers always receive None."
+                            },
+                            "help": {
+                                "text": "Implement the phase responsible for populating this field, or remove it from PipelineContext."
+                            },
+                            "properties": {
+                                "tags": [
+                                    "contract",
+                                    "data-flow",
+                                    "never-populated"
+                                ],
+                                "precision": "very-high"
+                            },
+                            "helpUri": "https://github.com/alperduzgun/warden-core/docs/rules/contract"
+                        },
+                        {
+                            "id": "CONTRACT-STALE-SYNC",
+                            "name": "StaleSync",
+                            "shortDescription": {
+                                "text": "Stale synchronization: co-written fields diverge"
+                            },
+                            "fullDescription": {
+                                "text": "Two or more fields that are always written together have diverged. One is updated but the other is not, causing stale/inconsistent state."
+                            },
+                            "help": {
+                                "text": "Ensure all co-written fields are updated atomically."
+                            },
+                            "properties": {
+                                "tags": [
+                                    "contract",
+                                    "data-flow",
+                                    "stale-sync"
+                                ],
+                                "precision": "medium"
+                            },
+                            "helpUri": "https://github.com/alperduzgun/warden-core/docs/rules/contract"
+                        },
+                        {
+                            "id": "CONTRACT-ASYNC-RACE",
+                            "name": "AsyncRace",
+                            "shortDescription": {
+                                "text": "Potential async race condition on shared mutable state"
+                            },
+                            "fullDescription": {
+                                "text": "An asyncio.gather call operates on shared mutable context without a lock. Concurrent modifications may produce non-deterministic results."
+                            },
+                            "help": {
+                                "text": "Add asyncio.Lock protection around shared mutable state in concurrent code."
+                            },
+                            "properties": {
+                                "tags": [
+                                    "contract",
+                                    "async",
+                                    "race-condition"
+                                ],
+                                "precision": "medium"
+                            },
+                            "helpUri": "https://github.com/alperduzgun/warden-core/docs/rules/contract"
+                        },
+                        {
+                            "id": "fuzz-taint-fuzz-user_input-cursor.execute",
+                            "shortDescription": {
+                                "text": "Fuzz Testing"
+                            },
+                            "helpUri": "https://github.com/alperduzgun/warden-core/docs/rules"
+                        }
+                    ]
+                }
+            },
+            "invocations": [
+                {
+                    "executionSuccessful": true,
+                    "toolExecutionNotifications": []
+                }
+            ],
+            "results": [
+                {
+                    "ruleId": "fuzz-taint-fuzz-user_input-cursor.execute",
+                    "level": "error",
+                    "message": {
+                        "text": "Taint source at line 9 flows to cursor.execute \u2014 high-priority fuzz target\\n\\nDetails: Unsanitized data from user_input reaches cursor.execute [SQL-value]. Fuzz this input path with boundary values, null, and special characters."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "freemcp_tp_control.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 9,
+                                    "startColumn": 1
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "ruleId": "security-taint-analysis-1",
+                    "kind": "open",
+                    "level": "warning",
+                    "message": {
+                        "text": "[Taint Analysis] Unsanitized data flow: user_input (line 9) -> cursor.execute [SQL-value] (line 11)"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "freemcp_tp_control.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 11
+                                }
+                            }
+                        }
+                    ],
+                    "suppressions": [
+                        {
+                            "kind": "inSource",
+                            "justification": "Baseline technical debt \u2014 accepted in previous scan"
+                        }
+                    ]
+                }
+            ],
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": ""
+                }
+            },
+            "properties": {
+                "qualityScore": 8.7,
+                "totalFrames": 9,
+                "baselineSuppressedCount": 1,
+                "totalFindingsPreBaseline": 2,
+                "llmUsage": {
+                    "totalTokens": 0,
+                    "promptTokens": 0,
+                    "completionTokens": 0
+                },
+                "llmMetrics": {
+                    "totalRequests": 10,
+                    "totalTime": "12.6s",
+                    "smartTier": {
+                        "providers": [
+                            "qwen_cli"
+                        ],
+                        "provider": "qwen_cli",
+                        "model": "qwen-code-default",
+                        "requests": 10,
+                        "percentage": 100.0,
+                        "successRate": 0.0,
+                        "timeouts": 0,
+                        "avgResponseTime": "N/A",
+                        "totalTime": "12.6s",
+                        "timePercentage": 100.0
+                    }
+                }
+            }
+        }
+    ]
+}
